@@ -10,7 +10,7 @@ import {useSpecimenScan} from './interaction';
 import {AiPcLiveLink} from '../projects/ai-pc-live-link';
 import styles from './objects.module.css';
 export function ProjectPaper({project,kind='project',scan,reduced,fine,penPreview=false,editorialPreview=false}:{project:SpaceSystemItem;kind?:'project'|'skill';scan:ReturnType<typeof useSpecimenScan>;reduced:boolean;fine:boolean;penPreview?:boolean;editorialPreview?:boolean}){
- const id='paper-'+project.id,paperSvg=useRef<SVGSVGElement>(null),button=useRef<HTMLButtonElement>(null),facts=projectFacts[project.id];
+ const id='paper-'+project.id,paperSvg=useRef<SVGSVGElement>(null),button=useRef<HTMLButtonElement>(null),pointerType=useRef(''),facts=projectFacts[project.id];
  const active=scan.id===project.id&&scan.phase!=='dismissed',expanded=active&&['revealed','selected'].includes(scan.phase);
  const inspect=()=>{if(button.current)scan.inspect(project.id,button.current);};
  const label=kind==='project'?'Selected project':'Capabilities';
@@ -18,7 +18,13 @@ export function ProjectPaper({project,kind='project',scan,reduced,fine,penPrevie
  const total=lines.join('').length;
  const write=(index:number)=><WrittenText text={lines[index]} offset={lines.slice(0,index).join('').length} step={Math.min(.012,1.8/total)} animate={penPreview&&expanded&&fine&&!reduced}/>;
  const editorial=editorialPreview&&kind==='project';
- return <div className={styles.paper} data-editorial-project={editorial||undefined} data-selected={expanded} data-pen-preview={penPreview} data-scan-boundary onPointerEnter={e=>{if(e.pointerType==='mouse')inspect();}} onPointerLeave={scan.leave} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))scan.leave();}}>
+ return <div className={styles.paper} data-editorial-project={editorial||undefined} data-selected={expanded} data-pen-preview={penPreview} data-scan-boundary onPointerEnter={e=>{if(e.pointerType==='mouse')inspect();}} onPointerLeave={e=>{
+   const focused=document.activeElement;
+   if(focused&&e.currentTarget.contains(focused)&&focused.matches(':focus-visible'))return;
+   // A mouse click must not turn a hover preview into a pinned keyboard preview.
+   if(e.pointerType==='mouse'&&focused===button.current)button.current?.blur();
+   scan.leave();
+  }} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))scan.leave();}}>
   <svg ref={paperSvg} className={styles.paperArt} viewBox="0 0 360 500" aria-hidden="true">
    <defs>
     <linearGradient id={`${id}-paper`} x2="1" y2="1"><stop stopColor="#faf3df"/><stop offset=".65" stopColor="#eee3cb"/><stop offset="1" stopColor="#e0d2b6"/></linearGradient>
@@ -33,16 +39,16 @@ export function ProjectPaper({project,kind='project',scan,reduced,fine,penPrevie
    </g>
    {!penPreview&&<WaterLens id={`${id}-water`} artId={`${id}-art`} svg={paperSvg} enabled={fine&&!reduced&&active}/>}
   </svg>
-  <button ref={button} onFocus={inspect} onClick={e=>scan.select(project.id,e.currentTarget)} className={styles.tagTarget} aria-label={`Examine ${project.title}`} aria-expanded={expanded} aria-controls={`${id}-reading`} data-project-target={project.id}>
+  <button ref={button} onFocus={inspect} onPointerDown={e=>{pointerType.current=e.pointerType;}} onClick={e=>{if(e.detail>0&&pointerType.current==='mouse')inspect();else scan.select(project.id,e.currentTarget);}} className={styles.tagTarget} aria-label={`Examine ${project.title}`} aria-expanded={expanded} aria-controls={`${id}-reading`} data-project-target={project.id}>
    <span className={styles.tagNumber}>{write(0)}</span>
    <span className={styles.tagTitle}>{write(1)}</span>
   </button>
   <div id={`${id}-reading`} className={styles.tagReading} inert={!expanded} aria-hidden={!expanded}>
    {editorial?<div className={styles.readingFlow} tabIndex={expanded?0:-1} role="region" aria-label={`${project.title} image and project details`}>
-    {project.image&&<Image src={project.image} alt={`${project.title} — original project artifact`} width={400} height={225} unoptimized className={styles.projectImage}/>}
+    {expanded&&project.image&&<Image src={project.image} alt={`${project.title} — original project artifact`} width={400} height={225} unoptimized className={styles.projectImage}/>}
     <dl className={styles.projectFacts}><div><dt>{write(2)}</dt><dd>{write(3)}</dd></div><div><dt>{write(4)}</dt><dd>{write(5)}</dd></div><div><dt>{write(6)}</dt><dd>{write(7)}</dd></div></dl>
    </div>:kind==='project'?<dl><dt>{write(2)}</dt><dd>{write(3)}</dd><dt>{write(4)}</dt><dd>{write(5)}</dd><dt>{write(6)}</dt><dd>{write(7)}</dd></dl>:<><p>{write(2)}</p><dl><dt>{write(3)}</dt><dd>{write(4)}</dd></dl></>}
-   <div className={styles.tagActions}><Link href={project.href}>{kind==='project'?'Look Closer':'Explore skill'} <span aria-hidden="true">↗</span></Link>{project.id==='ai-pc-build-advisor'&&<AiPcLiveLink compact/>}</div>
+   <div className={styles.tagActions}><Link href={project.href} prefetch={expanded}>{kind==='project'?'Look Closer':'Explore skill'} <span aria-hidden="true">↗</span></Link>{project.id==='ai-pc-build-advisor'&&<AiPcLiveLink compact/>}</div>
   </div>
  </div>;
 }

@@ -25,6 +25,7 @@ export function SiteBackground() {
   // network scene). Mounting PixelBlast here downloaded Three.js and ran an
   // invisible second renderer, even while the Light theme hid this container.
   const route = pathname?.replace(/\/$/, '');
+  if (route?.startsWith('/homepage-poc/projects/case-studies/')) return null;
   if (['/homepage-poc/projects', '/homepage-poc/projects/case-studies',
     '/homepage-poc/skills', '/homepage-poc/about', '/homepage-poc/education',
     '/homepage-poc/systems'].includes(route ?? '')) return null;

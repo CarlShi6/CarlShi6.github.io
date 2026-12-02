@@ -2,6 +2,12 @@
 export const productionRoutes = [
   '/', '/homepage-poc', '/homepage-poc/projects',
   '/homepage-poc/projects/case-studies', '/homepage-poc/skills', '/homepage-poc/about',
+  '/homepage-poc/projects/case-studies/build-hope-content-operations',
+  '/homepage-poc/projects/case-studies/ai-pc-build-advisor',
+  '/homepage-poc/projects/case-studies/dog-behavior-camera',
+  '/homepage-poc/projects/case-studies/ai-travel-assistant',
+  '/homepage-poc/projects/case-studies/interactive-music-installation',
+  '/homepage-poc/projects/case-studies/denture-preview',
   // Existing bookmarks resolve to the approved portfolio, never a prototype.
   '/work', '/homepage-poc/systems', '/homepage-poc/education',
   '/motion-study', '/motion-study-v2', '/motion-study-v4', '/motion-study-v5',
@@ -14,11 +20,6 @@ export const dynamicAssetPrefixes = [
   '/media/skill-objects/', // Skills artwork selected by category name.
 ];
 export const dynamicAssets = [
-  // Reference renderer joins '/homepage-poc/' to these texture names.
-  '/homepage-poc/dark-reference-flow/flow-fine-v2.png',
-  '/homepage-poc/dark-reference-flow/planet.png',
-  '/homepage-poc/dark-reference-flow/moon.png',
-  '/homepage-poc/motion-e4/mineral-fragments.png',
   // Scanner chooses a technology illustration by numeric category.
   ...[1,2,3,4].map(n=>`/homepage-poc/webgl-v4/skill-${n}.webp`),
 ];

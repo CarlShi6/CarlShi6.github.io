@@ -29,6 +29,12 @@ export function createThemeController(root:HTMLElement, initial:Theme, getDark:(
   let lastVisibleTick=performance.now();
   let frozenCenter:{x:number;y:number}|undefined;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)'),small=matchMedia('(max-width: 900px)');
+  // Play the full formation once per tab session. Returning from a case study
+  // should reveal the usable scene immediately, rather than gate it for six seconds.
+  const lightVisitedKey='light-formation-visited';
+  function rememberLight(){try{sessionStorage.setItem(lightVisitedKey,'true');}catch{/* Optional. */}}
+  let lightVisited=false;
+  try{lightVisited=sessionStorage.getItem(lightVisitedKey)==='true';}catch{/* Optional. */}
   function emit(){change({host,target,busy,dark:busy||host==='dark',light:busy||host==='light',entrance:lightBoot});root.dataset.rc2Phase=lightBoot?'light-entrance':busy?(clock.p<=lightEnd?'light-growth':'dark-capture'):'idle';}
   function publish(theme:Theme){document.documentElement.dataset.portfolioTheme=theme;root.dataset.theme=theme;}
   function persist(theme:Theme){try{localStorage.setItem('carl-portfolio-home-theme',theme);}catch{/* Optional preference. */}}
@@ -80,7 +86,7 @@ export function createThemeController(root:HTMLElement, initial:Theme, getDark:(
     const api=getDark();target=next;host=next;busy=false;boot=next==='dark'&&!api&&!failedDark();bootFinal=boot;
     if(document.activeElement?.hasAttribute('data-rc2-skip'))root.querySelector<HTMLElement>('[data-rc2-switch] button')?.focus({preventScroll:true});
     if(next==='dark'&&api){api.transitionSeek(api.snapshot().plan.end);api.transitionRelease();try{sessionStorage.setItem(visitedKey,'true');}catch{/* Optional. */}}
-    if(next==='light')getLight()?.finish();else getLight()?.pause();resetAdapters();stopTicker();delete root.dataset.rc2Mask;publish(next);persist(next);emit();
+    if(next==='light'){getLight()?.finish();rememberLight();}else getLight()?.pause();resetAdapters();stopTicker();delete root.dataset.rc2Mask;publish(next);persist(next);emit();
     if(boot){waitingSince=performance.now();startTicker();}
   }
   function request(next:Theme){
@@ -108,7 +114,18 @@ export function createThemeController(root:HTMLElement, initial:Theme, getDark:(
       if(lightBootTime>=lightEnd)finishLightBoot();
       return;
     }
-    if(boot&&!busy){const api=getDark();if(!api?.snapshot().ready){if(failedDark()||(waitingSince&&performance.now()-waitingSince>6000)){boot=false;stopTicker();}return;}let visited=bootFinal;try{visited ||= sessionStorage.getItem(visitedKey)==='true';sessionStorage.setItem(visitedKey,'true');}catch{/* Optional. */}if(visited)api.finish();api.transitionRelease();boot=false;stopTicker();return;}
+    if(boot&&!busy){
+      // The incoming scene owns load failures. Slow successful loads must still
+      // release its paused entrance when the renderer becomes ready.
+      if(failedDark()){boot=false;stopTicker();return;}
+      const api=getDark();
+      if(!api?.snapshot().ready)return;
+      let visited=bootFinal;
+      try{visited ||= sessionStorage.getItem(visitedKey)==='true';sessionStorage.setItem(visitedKey,'true');}catch{/* Optional. */}
+      if(visited)api.finish();
+      api.transitionRelease();
+      boot=false;stopTicker();return;
+    }
     if(!busy)return;
     if(owned&&getDark()!==owned){settle();return;}
     if(!prepare()){if(performance.now()-waitingSince>6000)settle();return;}
@@ -120,7 +137,7 @@ export function createThemeController(root:HTMLElement, initial:Theme, getDark:(
     frameTimes.push(deltaMs);if(frameTimes.length>2400)frameTimes.shift();
     if(forward?next>=total:next<=0)settle();
   }
-  function finishLightBoot(){if(document.activeElement?.hasAttribute('data-rc2-skip'))root.querySelector<HTMLElement>('[data-rc2-switch] button')?.focus({preventScroll:true});light?.finish();light?.dispose();light=undefined;lightBoot=false;lightBootTime=lightEnd;root.dataset.lightBoot='done';stopTicker();emit();}
+  function finishLightBoot(){if(document.activeElement?.hasAttribute('data-rc2-skip'))root.querySelector<HTMLElement>('[data-rc2-switch] button')?.focus({preventScroll:true});light?.finish();light?.dispose();light=undefined;lightBoot=false;lightBootTime=lightEnd;root.dataset.lightBoot='done';rememberLight();stopTicker();emit();}
   function skip(){if(lightBoot)finishLightBoot();else if(busy)settle();else getDark()?.finish();}
   function visibility(){hidden=document.hidden;lastVisibleTick=performance.now();if(!hidden)waitingSince=lastVisibleTick;}
   function key(event:KeyboardEvent){if(event.key==='Escape'&&(busy||lightBoot)){event.preventDefault();skip();}}
@@ -130,9 +147,9 @@ export function createThemeController(root:HTMLElement, initial:Theme, getDark:(
   document.addEventListener('visibilitychange',visibility);window.addEventListener('keydown',key);window.addEventListener('storage',storage);window.addEventListener('resize',resize);
   reduced.addEventListener('change',preference);small.addEventListener('change',preference);
   publish(initial);
-  if(initial==='light'&&!reduced.matches){
+  if(initial==='light'&&!reduced.matches&&!lightVisited){
     light=createLightTimeline();lightEnd=light.duration;light.seek(0);lightBoot=true;root.dataset.lightBoot='running';waitingSince=performance.now();startTicker();
-  }else root.dataset.lightBoot='done';
+  }else {root.dataset.lightBoot='done';if(initial==='light')rememberLight();}
   emit();if(boot){waitingSince=performance.now();startTicker();}
   return {request,skip,
     snapshot(){return {host,target,busy,hidden,position:clock.p,lightEnd,darkEnd,total,mode,frames,frameTimes:[...frameTimes],canvases:root.querySelectorAll('canvas').length,formation:getLight()?.snapshot(),center:center(),owned:!!owned,entrance:lightBoot,lightTime:lightBootTime};},

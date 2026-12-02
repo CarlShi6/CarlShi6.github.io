@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { ProjectCaseStudiesPage } from "../project-case-studies";
+import { LegacyCaseStudies } from "../legacy-case-studies";
+import { projectCases } from "../case-study-data";
 
 export const metadata: Metadata = {
   alternates: { canonical: '/homepage-poc/projects/case-studies/' },
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
 };
 
 export default function CaseStudiesPage() {
-  return <ProjectCaseStudiesPage />;
+  return <LegacyCaseStudies items={projectCases.map(({slug,title,intro})=>({slug,title,intro}))} />;
 }

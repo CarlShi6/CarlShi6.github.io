@@ -2,6 +2,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { aiPcCase, aiPcTour } from './ai-pc-content';
 import { AiPcLiveLink } from './ai-pc-live-link';
+import { caseStudyHref } from './case-study-routes';
 import styles from './ai-pc-case-content.module.css';
 
 const modelComparison = [
@@ -122,7 +123,7 @@ export function AiPcCaseContent() {
       <p>I owned the product scope, specifications, model and cost decisions, acceptance criteria, and review of AI-assisted implementation. The next step is feedback on the path from photo upload to saving or exporting a build.</p>
       <details className={styles.history}><summary>Earlier prototype · June–August 2026</summary><p>The earlier guided-advisor version included five user interviews, three prototype testers and 37 merged pull requests. Testers valued the speed of receiving a configuration but questioned the recommendation rationale. These are earlier-version findings, not validation of the new photo-to-build flow.</p><a href="/media/ai-pc-build-advisor/working-recommendation-review.png" target="_blank" rel="noreferrer">View the earlier recommendation workspace ↗</a></details>
       <p className={styles.note}>Source: AIPC case study supplied by Carl · November 2026. Product status and evaluation figures reflect that local development snapshot.</p>
-      <Link className={styles.next} href="#dog-behavior-camera">Next · Dog Camera <span aria-hidden="true">→</span></Link>
+      <Link className={styles.next} href={caseStudyHref('dog-behavior-camera')}>Next · Dog Camera <span aria-hidden="true">→</span></Link>
     </section>
   </div>;
 }

@@ -6,6 +6,7 @@ import { useId, useState, type CSSProperties, type PointerEvent, type FocusEvent
 import styles from "./ivory-home.module.css";
 import transitionStyles from "./homepage-rc2/light-transition.module.css";
 import { SkillObject, skillObjects } from "./skill-objects";
+import { caseStudyHref } from './projects/case-study-routes';
 
 const layerRoot = "/media/ivory-cosmos/tree-growth";
 const worlds = [
@@ -141,7 +142,7 @@ export function IvoryHome({ transitionLayers = false, growthLayers, primaryProje
               const [x, y] = projectSlots[index];
               return <Link key={project.slug} className={`${styles.fruit} ${styles.projectFruit}`}
                 style={{ ...fruitPosition("projects", x, y), "--growth-delay": `${.28 + index * .055}s` } as CSSProperties}
-                href={`/homepage-poc/projects/case-studies#${project.slug}`} aria-label={`${project.title} — view project`}>
+                href={caseStudyHref(project.slug)} aria-label={`${project.title} — view project`}>
                 <span className={styles.fruitInterior}><Image unoptimized src={project.image} alt="" loading="lazy" width="56" height="56" /></span>
                 <span className={styles.fruitName}>{project.title}</span>
               </Link>;

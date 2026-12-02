@@ -1,7 +1,13 @@
 import { aiPcPreview } from '../projects/ai-pc-content';
 import {projectPlanets,skillSpacecraft} from '../space-system.data';
 import {skillObjects} from '../skill-objects';
+import {denturePreviewSummary} from '../projects/denture-preview-content';
 export const projectFacts: Record<string, { what: string; role: string; deliverable: string }> = {
+  "denture-preview": {
+    what: denturePreviewSummary,
+    role: "Independent product design · 3D prototyping",
+    deliverable: "Reversible editing prototype and 45-second synthetic 3D walkthrough",
+  },
   "ai-pc-build-advisor": {
     what: aiPcPreview.summary,
     role: aiPcPreview.role,

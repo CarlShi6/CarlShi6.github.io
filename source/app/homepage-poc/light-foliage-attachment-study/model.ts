@@ -5,11 +5,16 @@ import {branchSpecs,connect,envelope,identity,multiply,rotation,point,clamp,smoo
 
 export const representativeId='2-0';
 export type Attachment={id:string;parentBranchId:string;u:number;localOrientation:number;petioleLength:number;size:number;gold:boolean;barkOpacity:number};
-export type Branch=Node&{id:string;raw:ReturnType<typeof MotionPathPlugin.getRawPath>;paintedAnchors:{u:number;opacity:number}[];supportMask:string};
+export type Branch=Node&{id:string;raw?:ReturnType<typeof MotionPathPlugin.getRawPath>;paintedAnchors:{u:number;opacity:number}[];supportMask:string;leafAnchors?:{u:number;x:number;y:number;angle:number}[]};
 export type Mode='single'|'both';
 
 /** Arc-length location and tangent are sampled from the original bark guide. */
-export function sample(branch:Branch,u:number){const p=MotionPathPlugin.getPositionOnPath(branch.raw,clamp(u),true);return{x:p.x,y:p.y,angle:'angle' in p?p.angle:0};}
+export function sample(branch:Branch,u:number){
+ const baked=branch.leafAnchors?.find(anchor=>anchor.u===u);
+ if(baked)return{x:baked.x,y:baked.y,angle:baked.angle};
+ if(!branch.raw)throw new Error(`Missing foliage anchor: ${branch.id}@${u}`);
+ const p=MotionPathPlugin.getPositionOnPath(branch.raw,clamp(u),true);return{x:p.x,y:p.y,angle:'angle' in p?p.angle:0};
+}
 export async function makeSkeleton():Promise<Branch[]>{
  // Existing masks are broad reveal guides, not exact bark centerlines. Refine
  // attachment sampling inside their normal corridor against the original pigment.

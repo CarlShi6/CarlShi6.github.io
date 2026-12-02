@@ -4,6 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { aiPcPreview } from './projects/ai-pc-content';
 import { denturePreviewCase, denturePreviewSummary } from './projects/denture-preview-content';
+import { caseStudyHref } from './projects/case-study-routes';
 import Image from "next/image";
 import { StaticHomeLink } from './static-home-link';
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -419,7 +420,7 @@ export function BranchDetailPage({ branch }: { branch: SpatialBranch }) {
                     description: item.description,
                     image: item.image!,
                     compactMedia: item.compactMedia,
-                    href: `/homepage-poc/projects/case-studies#${projectSlugs[index]}`,
+                    href: caseStudyHref(projectSlugs[index]),
                   }))}
                 />
 
