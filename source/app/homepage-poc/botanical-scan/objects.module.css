@@ -17,8 +17,11 @@
 
 /* Homepage project presentation only; idle artwork and earlier studies are preserved. */
 .paper { composes: system from "../editorial-layout.module.css"; }
+.paper[data-editorial-project=true][data-selected=true] {
+  display: flex; flex-direction: column; box-sizing: border-box; padding-bottom: 24px;
+}
 .paper[data-editorial-project=true][data-selected=true] .tagTarget {
-  height: 112px; padding: 43px 28px 0; gap: 8px; justify-content: flex-start;
+  position: relative; flex-shrink: 0; height: auto; padding: 43px 28px 0; gap: 8px; justify-content: flex-start;
 }
 .paper[data-editorial-project=true][data-selected=true] .tagNumber {
   max-width: none; font-size: calc(var(--editorial-caption) / var(--object-scale, 1));
@@ -30,6 +33,9 @@
   top: 112px; bottom: 24px; left: 28px; right: 28px;
   display: flex; flex-direction: column; gap: 8px;
   font-size: calc(var(--editorial-body) / var(--object-scale, 1)); line-height: 1.4;
+}
+.paper[data-editorial-project=true][data-selected=true] .tagReading {
+  position: relative; inset: auto; flex: 1; min-height: 0; margin: 12px 28px 0;
 }
 .readingFlow {
   flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin;

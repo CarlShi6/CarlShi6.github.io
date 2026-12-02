@@ -78,7 +78,10 @@ export function HopeOperationsExplorer() {
   const stage = operationsStages[active];
   const goToStage = (index: number) => setActive(Math.max(0, Math.min(operationsStages.length - 1, index)));
   useEffect(() => {
-    railRef.current?.querySelector<HTMLButtonElement>("[aria-selected='true']")?.scrollIntoView({ block: "nearest", inline: "center" });
+    const rail=railRef.current,tab=rail?.querySelector<HTMLButtonElement>("[aria-selected='true']");
+    // Keep the selected stage in the horizontal rail without scrolling the page
+    // away from its hero (or a bookmarked section) when the component mounts.
+    if(rail&&tab)rail.scrollTo({left:tab.offsetLeft-rail.offsetLeft-(rail.clientWidth-tab.offsetWidth)/2,behavior:'instant'});
   }, [active]);
   const selectWithKeyboard = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;

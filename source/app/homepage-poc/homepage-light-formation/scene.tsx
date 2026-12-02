@@ -4,7 +4,7 @@ import Link from 'next/link';
 import {PortfolioIdentity} from '../ivory-home';
 import {art,FormationArtwork,FallingLeaves} from '../light-home-v24-formation/artwork';
 import {createFormation,type FoliageDriver} from '../light-home-v24-formation/motion';
-import {makeSkeleton,attachments,type Branch} from '../light-foliage-attachment-study/model';
+import {foliageMask,loadPreparedFoliage,type PreparedFoliage} from './prepared-foliage';
 import {FoliageRig} from '../light-foliage-attachment-study/rig';
 import {createAttachedFoliage} from './attached-foliage';
 import base from '../light-home-v23/study.module.css';
@@ -15,11 +15,11 @@ import {HomepageBotanicalScan} from '../botanical-scan/home-interactions';
 
 export type FormationController=ReturnType<typeof createFormation>;
 const subscribe=()=>()=>undefined;
-let skeleton:Promise<Branch[]>|undefined;
 export function FormationScene({controllerRef,interactive=false,active=true,unifiedScan=false}:{controllerRef:RefObject<FormationController|null>;interactive?:boolean;active?:boolean;unifiedScan?:boolean}){
  const root=useRef<HTMLDivElement>(null);
  const driver=useRef<FoliageDriver|null>(null);
- const [rig,setRig]=useState<{branches:Branch[];leaves:ReturnType<typeof attachments>}|null>(null);
+ const [rig,setRig]=useState<PreparedFoliage|null>(null);
+ const [artFailed,setArtFailed]=useState(false);
  // Keep the original collection links in server HTML and without JavaScript.
  const hydrated=useSyncExternalStore(subscribe,()=>true,()=>false);
  useLayoutEffect(()=>{
@@ -34,8 +34,8 @@ export function FormationScene({controllerRef,interactive=false,active=true,unif
  },[controllerRef,interactive]);
  useEffect(()=>{
   if(!interactive)return;
-  let disposed=false;skeleton??=makeSkeleton();
-  void skeleton.then(branches=>{if(!disposed)setRig({branches,leaves:attachments(branches,'both')});});
+  let disposed=false;
+  void loadPreparedFoliage().then(prepared=>{if(!disposed)setRig(prepared);}).catch(()=>{if(!disposed)setArtFailed(true);});
   return()=>{disposed=true;};
  },[interactive]);
  useLayoutEffect(()=>{
@@ -46,6 +46,7 @@ export function FormationScene({controllerRef,interactive=false,active=true,unif
   return()=>{driver.current=null;};
  },[rig,interactive,controllerRef]);
  return <div ref={root} className={`${base.page} ${world.page} ${styles.scene}`} data-formation-scene data-attached-foliage={interactive} data-art-ready="false" aria-label="Ivory Cosmos portfolio">
+  {interactive&&<link rel="preload" as="image" href={foliageMask}/>}
   <div className={base.note}><span>01 / Personal universe</span><span>AI · Product · Design</span></div>
   <section className={base.scene} data-light-stage aria-label="A watercolor planet grows trees and releases falling leaves">
    <div className={`${base.composition} ${world.composition}`} data-light-composition>
@@ -55,7 +56,8 @@ export function FormationScene({controllerRef,interactive=false,active=true,unif
      <span>Projects<svg viewBox="0 0 36 12" aria-hidden="true"><path d="M1 6H33M28 1L33 6L28 11"/></svg></span>
      <span>Skills<svg viewBox="0 0 36 12" aria-hidden="true"><path d="M1 6H33M28 1L33 6L28 11"/></svg></span>
     </div>}
-    {interactive&&active&&hydrated&&rig?(unifiedScan?<HomepageBotanicalScan sceneRef={root}/>:<BotanicalPreview sceneRef={root} active={active}/>):unifiedScan?<noscript><nav aria-label="Portfolio collections"><Link href="/homepage-poc/projects#projects">Explore my work</Link>{' · '}<Link href="/homepage-poc/projects#skills">Explore my toolbox</Link></nav></noscript>:<div className={`${base.labels} ${world.labels} ${styles.labels}`}>
+    {artFailed&&<nav className={styles.artFallback} aria-label="Portfolio collections"><Link href="/homepage-poc/projects#projects">Explore projects →</Link><Link href="/homepage-poc/projects#skills">Explore skills →</Link></nav>}
+    {interactive&&active&&hydrated&&rig?(unifiedScan?<HomepageBotanicalScan sceneRef={root} rig={rig}/>:<BotanicalPreview sceneRef={root} active={active}/>):unifiedScan?<noscript><nav aria-label="Portfolio collections"><Link href="/homepage-poc/projects#projects">Explore my work</Link>{' · '}<Link href="/homepage-poc/projects#skills">Explore my toolbox</Link></nav></noscript>:<div className={`${base.labels} ${world.labels} ${styles.labels}`}>
      <span><Link href="/homepage-poc/projects#projects">Projects<small>Explore my work</small></Link></span>
      <span><Link href="/homepage-poc/projects#skills">Skills<small>Explore my toolbox</small></Link></span>
     </div>}

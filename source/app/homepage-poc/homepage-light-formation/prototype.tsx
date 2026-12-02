@@ -33,6 +33,7 @@ export function HomepageLightFormation({darkVariant='e6',unifiedScan=false,edito
     if(process.env.NODE_ENV!=='production')(window as unknown as {__homepageRC2:ThemeController}).__homepageRC2=api;
     return()=>{api.dispose();controller.current=null;delete (window as unknown as {__homepageRC2?:ThemeController}).__homepageRC2;};
   },[darkVariant]);
+  const lightInactive = view.busy || view.host !== 'light' || (view.entrance && !unifiedScan);
   return <main ref={root} className={`${home.poc} ${styles.home}${editorialRefinement?` ${balance.refined}`:''}`} data-editorial-home={editorialRefinement||undefined} data-integrated="e6" data-rc2="" data-rc3="" data-rc4="" data-home-light="formation-v24" data-home-dark={darkVariant} data-light-boot="pending" data-nav-theme={view.target} data-theme={view.host} data-transitioning={view.busy}>
 
     {darkVariant!=='reference-flow'&&view.host==='light'&&!view.busy&&!view.entrance&&<CursorHint theme="light"/>}
@@ -42,7 +43,7 @@ export function HomepageLightFormation({darkVariant='e6',unifiedScan=false,edito
       <div className={home.navLinks}><Link href="/homepage-poc/projects#projects">Projects</Link><Link href="/homepage-poc/projects#about">About</Link></div>
     </nav>
     <div className={styles.worlds}>
-      {view.light&&<div className={styles.light} data-rc2-light data-active={view.host==='light'} inert={view.busy||view.entrance||view.host!=='light'} aria-hidden={view.busy||view.entrance||view.host!=='light'}><FormationScene unifiedScan={unifiedScan} controllerRef={light} interactive={darkVariant==='reference-flow'} active={!view.busy&&!view.entrance&&view.host==='light'}/></div>}
+      {view.light&&<div className={styles.light} data-rc2-light data-active={view.host==='light'} inert={lightInactive} aria-hidden={lightInactive}><FormationScene unifiedScan={unifiedScan} controllerRef={light} interactive={darkVariant==='reference-flow'} active={!lightInactive}/></div>}
       {view.dark&&<div className={styles.dark} data-rc2-dark data-active={view.host==='dark'} inert={view.busy||view.host!=='dark'} aria-hidden={view.busy||view.host!=='dark'}><Suspense fallback={<div className={styles.loading} aria-label="Loading celestial scene"/>}>{darkVariant==='reference-flow'?<ReferenceHomepage controllerRef={dark} active={!view.busy&&view.host==='dark'}/>:<DarkMotionE6 dismissOnPointerLeave official controlled externalControllerRef={legacyDark}/>}</Suspense></div>}
     </div>
     {view.busy&&<button className={styles.skip} data-rc2-skip onClick={()=>controller.current?.skip()}>Skip transition</button>}

@@ -1,4 +1,6 @@
 import { aiPcPreview } from './projects/ai-pc-content';
+import { dentureMedia, denturePreviewSummary } from './projects/denture-preview-content';
+import { caseStudyHref } from './projects/case-study-routes';
 export type SpaceSystemItem = {
   id: string;
   title: string;
@@ -19,7 +21,7 @@ export const projectPlanets: readonly SpaceSystemItem[] = [
     eyebrow: "AI product · Image-to-build · Early access",
     summary: aiPcPreview.summary,
     detail: aiPcPreview.detail,
-    href: "/homepage-poc/projects/case-studies#ai-pc-build-advisor",
+    href: caseStudyHref('ai-pc-build-advisor'),
     status: "Early access",
     phase: "mvp",
     visual: "planet",
@@ -31,23 +33,23 @@ export const projectPlanets: readonly SpaceSystemItem[] = [
     eyebrow: "Computer vision · Consumer IoT",
     summary: "A camera-to-actuation prototype tested and calibrated with a real dog.",
     detail: "OpenCV · YOLO · Raspberry Pi · physical prototyping",
-    href: "/homepage-poc/projects/case-studies#dog-behavior-camera",
+    href: caseStudyHref('dog-behavior-camera'),
     status: "Planned expansion",
     phase: "planned",
     visual: "planet",
     image: "/media/dog-behavior-camera/case-study/detection-moving-frame.png",
   },
   {
-    id: "ai-travel-assistant",
-    title: "AI Travel Assistant",
-    eyebrow: "AI product · Mobile experience",
-    summary: "Trip-aware packing decisions across weight limits and item rules.",
-    detail: "Journey mapping · item analysis · mobile usability",
-    href: "/homepage-poc/projects/case-studies#ai-travel-assistant",
-    status: "Planned expansion",
-    phase: "planned",
+    id: "denture-preview",
+    title: "SprintRay · Denture Preview",
+    eyebrow: "Independent product exploration · 3D editing",
+    summary: denturePreviewSummary,
+    detail: "Compare · adopt · re-edit · withdraw a surface adjustment",
+    href: caseStudyHref('denture-preview'),
+    status: "Prototype · Synthetic demonstration",
+    phase: "mvp",
     visual: "planet",
-    image: "/media/luggage-helper/app-home-screen.png",
+    image: dentureMedia.poster,
   },
   {
     id: "build-hope-content-operations",
@@ -55,7 +57,7 @@ export const projectPlanets: readonly SpaceSystemItem[] = [
     eyebrow: "Product strategy · Content operations",
     summary: "A repeatable operating model for turning event media into learning.",
     detail: "Workflow · roadmap · measurement · recommendation logic",
-    href: "/homepage-poc/projects/case-studies#build-hope-content-operations",
+    href: caseStudyHref('build-hope-content-operations'),
     status: "Planned expansion",
     phase: "planned",
     visual: "planet",

@@ -4,11 +4,12 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import { productionRoutes } from '../scripts/production-policy.mjs';
 import { sourceRoutes } from '../scripts/prepare-production-routes.mjs';
+import {caseStudySlugs,caseStudyHref} from '../app/homepage-poc/projects/case-study-routes.ts';
 
 const output = new URL("../dist/client/", import.meta.url);
 
 test("exports the portfolio and case studies with GitHub Pages metadata", async () => {
-  for (const route of ["index.html", "homepage-poc/projects/index.html", "homepage-poc/projects/case-studies/index.html"]) {
+  for (const route of ["index.html", "homepage-poc/projects/index.html", "homepage-poc/projects/case-studies/index.html", ...caseStudySlugs.map(slug=>caseStudyHref(slug).slice(1)+"index.html")]) {
     const html = await readFile(new URL(route, output), "utf8");
     assert.match(html, /https:\/\/carlshi6\.github\.io/);
     assert.doesNotMatch(html, /localhost:3000/);
@@ -32,7 +33,7 @@ test("excludes development route HTML and RSC while retaining their source", asy
     const modules=JSON.parse(await readFile(new URL(`../dist/release-modules/${environment}.json`,import.meta.url),'utf8'));
     for(const route of experiments)assert.ok(!modules.some(path=>path===`app${route}/page.tsx`),`${environment}: ${route}`);
   }
-  for (const route of ["index.html", "homepage-poc/projects/index.html", "homepage-poc/projects/case-studies/index.html"]) {
+  for (const route of ["index.html", "homepage-poc/projects/index.html", "homepage-poc/projects/case-studies/index.html", ...caseStudySlugs.map(slug=>caseStudyHref(slug).slice(1)+"index.html")]) {
     const html = await readFile(new URL(route, output), "utf8");
     assert.doesNotMatch(html, /<a[^>]+href="[^"]*(?:typography-motion-lab|dark-motion-e6|homepage-rc2)/);
     const links=[...html.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match=>new URL(match[1],'http://localhost').pathname.replace(/\/$/,''));
@@ -51,7 +52,7 @@ test("omits experiment entry modules and unused artwork without removing shared 
 });
 
 test("includes the current Build Hope narrative and interactive controls", async () => {
-  const html = await readFile(new URL("homepage-poc/projects/case-studies/index.html", output), "utf8");
+  const html = await readFile(new URL("homepage-poc/projects/case-studies/build-hope-content-operations/index.html", output), "utf8");
   for (const content of ["My contribution · Product Strategy", "qualitative presence/absence matrix, not a scored ranking", "Explore the proposed content operations workflow", "In this phase · Proposed tasks", "Unequal observation periods; no causal attribution", "does not establish full roadmap adoption"]) assert.ok(html.includes(content), content);
   assert.match(html, /type="range" min="1" max="30"/);
   assert.doesNotMatch(html, /Alphabet|Saratoga/);

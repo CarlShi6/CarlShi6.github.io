@@ -15,7 +15,7 @@ export function FoliageRig({branches,leaves,mode,interactive=false}:{branches:Br
   {branches.filter(b=>mode==='both'||b.id===representativeId).map(b=><g key={b.id} data-rig-branch={b.id}>
    <defs><mask id={`${id}-${b.id}`} maskUnits="userSpaceOnUse" x="0" y="0" width="1448" height="1086"><path data-rig-envelope d="M0 0" fill="white"/></mask></defs>
    <use href={`#${id}-bark`} mask={`url(#${id}-${b.id})`}/>
-   <path data-rig-guide d={MotionPathPlugin.rawPathToString(b.raw)} visibility="hidden"/>
+   {b.raw&&<path data-rig-guide d={MotionPathPlugin.rawPathToString(b.raw)} visibility="hidden"/>}
    <path data-junction visibility="hidden"/>
    {!interactive&&<g data-debug="ids"><text x={b.points[0].x+4} y={b.points[0].y+12}>{b.id}</text></g>}
    {leaves.filter(l=>l.parentBranchId===b.id).map(leaf=>{

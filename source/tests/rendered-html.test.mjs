@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import {productionRoutes} from '../scripts/production-policy.mjs';
 import {sourceRoutes} from '../scripts/prepare-production-routes.mjs';
+import {caseStudySlugs,caseStudyHref} from '../app/homepage-poc/projects/case-study-routes.ts';
 
 async function render(pathname = "/") {
   const workerUrl = new URL("../dist/server/index.js", import.meta.url);
@@ -59,10 +60,10 @@ test("server-renders the accessible Light homepage without a hidden Dark runtime
 });
 
 test("server-renders Denture Preview with synthetic evidence and accessible, opt-in playback", async () => {
-  const [indexResponse, caseResponse] = await Promise.all([render('/homepage-poc/projects/'), render('/homepage-poc/projects/case-studies/')]);
+  const [indexResponse, caseResponse] = await Promise.all([render('/homepage-poc/projects/'), render('/homepage-poc/projects/case-studies/denture-preview/')]);
   const index = await indexResponse.text();
   const cases = await caseResponse.text();
-  assert.match(index, /href="\/homepage-poc\/projects\/case-studies#denture-preview"/);
+  assert.match(index, /href="\/homepage-poc\/projects\/case-studies\/denture-preview\/"/);
   assert.match(index, /Six systems\. One product practice\./);
   const chapter = cases.split('id="denture-preview"')[1]?.split('<footer')[0] ?? '';
   assert.match(chapter, /current adopted draft/);
@@ -111,8 +112,10 @@ test("server-renders the final project index and case-study routes", async () =>
   assert.doesNotMatch(projectsHtml, /See project/i);
   assert.match(projectsHtml, /href="\/"/);
 
-  const casesHtml = await casesResponse.text();
-  assert.match(casesHtml, /Project Case Studies — Carl Shi/);
+  const directoryHtml = await casesResponse.text();
+  assert.match(directoryHtml, /Project Case Studies — Carl Shi/);
+  assert.doesNotMatch(directoryHtml, /data-single-case|<video/);
+  const casesHtml = (await Promise.all(caseStudySlugs.map(async slug => (await render(caseStudyHref(slug))).text()))).join('');
   assert.match(casesHtml, /id="ai-pc-build-advisor"/);
   // Keep the new local-beta evidence separate from earlier prototype research.
   const aiPcChapter = casesHtml.split('id="ai-pc-build-advisor"')[1]?.split('id="dog-behavior-camera"')[0] ?? '';
@@ -140,8 +143,8 @@ test("server-renders the final project index and case-study routes", async () =>
   assert.match(casesHtml, /href="\/"/);
 });
 
-test("preserves the remote Travel redesign and its original evidence alongside local case-study content", async () => {
-  const response = await render("/homepage-poc/projects/case-studies/");
+test("preserves the remote Travel redesign and its original evidence on its independent page", async () => {
+  const response = await render(caseStudyHref("ai-travel-assistant"));
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /Luggage Helper visual redesign based on the existing mobile prototype/);
@@ -153,8 +156,8 @@ test("preserves the remote Travel redesign and its original evidence alongside l
   for (const asset of ["app-home-screen.png", "app-item-analysis-flow.png", "app-trip-summary.png", "app-testing-photos.png"]) {
     assert.ok(html.includes(`/media/luggage-helper/${asset}`), `Missing original Travel evidence: ${asset}`);
   }
-  assert.match(html, /My contribution · Product Strategy/);
-  assert.match(html, /No verified quote or adoption record/);
+  assert.doesNotMatch(html, /My contribution · Product Strategy/);
+  assert.doesNotMatch(html, /No verified quote or adoption record/);
   assert.match(html, /data-editorial-motion/);
 });
 
@@ -162,10 +165,10 @@ test("redirects retired public routes into the final portfolio", async () => {
   const redirects = [
     ["/homepage-poc/", "/"],
     ["/work/", "/homepage-poc/projects#projects"],
-    ["/motion-study/", "/homepage-poc/projects/case-studies#ai-pc-build-advisor"],
-    ["/motion-study-v2/", "/homepage-poc/projects/case-studies#ai-pc-build-advisor"],
-    ["/motion-study-v4/", "/homepage-poc/projects/case-studies#ai-pc-build-advisor"],
-    ["/motion-study-v5/", "/homepage-poc/projects/case-studies#ai-pc-build-advisor"],
+    ["/motion-study/", "/homepage-poc/projects/case-studies/ai-pc-build-advisor/"],
+    ["/motion-study-v2/", "/homepage-poc/projects/case-studies/ai-pc-build-advisor/"],
+    ["/motion-study-v4/", "/homepage-poc/projects/case-studies/ai-pc-build-advisor/"],
+    ["/motion-study-v5/", "/homepage-poc/projects/case-studies/ai-pc-build-advisor/"],
     ["/homepage-poc/systems/", "/homepage-poc/projects#projects"],
     ["/homepage-poc/education/", "/"],
   ];
@@ -175,6 +178,21 @@ test("redirects retired public routes into the final portfolio", async () => {
     assert.match(String(response.status), /^30[178]$/);
     const location = new URL(response.headers.get("location") ?? "", "http://localhost");
     assert.equal(`${location.pathname}${location.hash}`, destination);
+  }
+});
+
+test('each case has one independent semantic article without mounting other projects', async () => {
+  for (const slug of caseStudySlugs) {
+    const response = await render(caseStudyHref(slug));
+    assert.equal(response.status, 200);
+    const html = await response.text();
+    assert.match(html, new RegExp(`data-single-case="${slug}"`));
+    assert.equal([...html.matchAll(/<h1\b/g)].length, 1, `${slug}: one page title`);
+    assert.match(html, /data-editorial-motion/);
+    assert.match(html, /case-reading-section/);
+    for (const other of caseStudySlugs.filter(value => value !== slug)) {
+      assert.ok(!html.includes(`id="${other}"`), `${slug} mounts ${other}`);
+    }
   }
 });
 

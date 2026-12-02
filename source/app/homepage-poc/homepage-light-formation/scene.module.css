@@ -1,4 +1,5 @@
 .scene{padding-top:76px;min-height:100svh}
+.artFallback{position:absolute;top:10%;left:12%;right:12%;display:flex;justify-content:space-between;gap:16px;z-index:6}.artFallback a{min-height:44px;display:flex;align-items:center;color:#35577a;background:#f6f2e8;padding:8px 12px}
 .center{position:absolute;left:49.378%;top:58.932%;width:0;height:0;pointer-events:none}
 .labels a{pointer-events:auto;display:inline-flex;flex-direction:column;justify-content:center;min-height:44px;min-width:64px}
 .scene a:focus-visible{outline:2px solid #35577a!important;outline-offset:4px}

@@ -1,6 +1,5 @@
 "use client";
 import Link from 'next/link';
-import Image from 'next/image';
 import {useEffect,useRef,useState,type RefObject} from 'react';
 import {createReferenceController,type ReferenceController} from './controller';
 import type {ThemeDarkController} from '../homepage-light-formation/controller';
@@ -12,7 +11,7 @@ export function ReferenceWorld({root,canvas,failed,integrated=false,scanner=fals
  return (
   <section ref={root} className={styles.scene} data-reference-scene data-failed={failed} data-dark-reference-official={integrated||undefined} aria-label="Dark celestial portfolio">
    <div className={styles.notes}><span>01 / Personal universe</span><span>AI · Product · Design</span></div>
-   <div className={styles.fallback} aria-hidden="true"><Image src="/homepage-poc/dark-reference-flow/halo.png" alt="" width={1280} height={1280} unoptimized/></div>
+   <div className={styles.fallback} aria-hidden="true"/>
    <canvas ref={canvas} className={styles.canvas} data-transition-canvas aria-hidden="true"/>
    <div className={styles.center} data-transition-role="dark-hole" aria-hidden="true"/>
    <div className={styles.identity} data-reference-identity data-transition-role="dark-identity">

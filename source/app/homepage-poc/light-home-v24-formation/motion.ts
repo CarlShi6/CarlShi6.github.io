@@ -8,12 +8,14 @@ export type FoliageDriver={render(time:number):void;reset():void;tick(delta:numb
 export function createFormation(root:HTMLElement,{connectedLeaves=false,getFoliage}:{connectedLeaves?:boolean;getFoliage?:()=>FoliageDriver|null}={}){
  const q=<T extends Element>(s:string)=>Array.from(root.querySelectorAll<T>(s));
  const guides=q<SVGPathElement>('[data-tree-guide]');
- const nodes=connect(guides.map(path=>{const length=path.getTotalLength(),n=Math.max(24,Math.ceil(length/2));return Array.from({length:n},(_,i)=>{const p=path.getPointAtLength(length*i/(n-1));return {x:p.x,y:p.y};});}));
+ // The approved homepage has its own prepared, attached foliage driver. Do not
+ // also build the invisible legacy canopy graph; local studies still use it.
+ const nodes=getFoliage?[]:connect(guides.map(path=>{const length=path.getTotalLength(),n=Math.max(24,Math.ceil(length/2));return Array.from({length:n},(_,i)=>{const p=path.getPointAtLength(length*i/(n-1));return {x:p.x,y:p.y};});}));
  const byId=new Map<number,Node>();
  for(const node of nodes){const parent=node.parent===null?null:byId.get(node.parent)!;node.start=parent?parent.start+parent.span*node.attach+.035:0;node.span=.32+node.length/170;byId.set(node.index,node);}
- const extent=Math.max(...nodes.map(n=>n.start+n.span));
+ const extent=Math.max(1,...nodes.map(n=>n.start+n.span));
  for(const node of nodes){node.start=2.15+node.start/extent*2.65;node.span=node.span/extent*2.65;}
- const bindings=bind(nodes,foliage.map(l=>({x:l.x,y:l.y})),foliage.filter(l=>l.fork<20).length);
+ const bindings=getFoliage?[]:bind(nodes,foliage.map(l=>({x:l.x,y:l.y})),foliage.filter(l=>l.fork<20).length);
  const leafTimes=bindings.map((b,i)=>{const n=byId.get(b.node)!;return Math.max(4.8,n.start+n.span*b.at+.16)+(i%7)*.035;});
  const paths=q<SVGPathElement>('[data-tree-envelope]'),rocks=q<SVGGElement>('[data-rock]'),sites=q<SVGCircleElement>('[data-surface-site]');
  const leaves=q<SVGGElement>('[data-leaf-carrier]'),unfold=q<SVGGElement>('[data-leaf-unfold]'),fallNodes=q<SVGGElement>('[data-falling-leaf]');

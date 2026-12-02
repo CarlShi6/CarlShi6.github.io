@@ -54,12 +54,16 @@ function geometry(path:FlowPath,width:number){
 const random=(i:number)=>{const n=Math.sin(i*127.1+311.7)*43758.5453;return n-Math.floor(n);};
 function filamentGeometry(path:FlowPath,width:number,seed:number){
  const pos:number[]=[],uv:number[]=[],idx:number[]=[];const count=260,lanes=42;
+ // All 42 filaments follow the same curve. Sample it once at each step.
+ const samples=Array.from({length:count+1},(_,i)=>{
+  const s=i/count;
+  return {s,p:path.curve.getPointAt(s),t:path.curve.getTangentAt(s),spread:width*fan(s,path)};
+ });
  for(let k=0;k<lanes;k++){
   const lane=random(k+seed*90),phase=random(k+37)*6.28;
   const fringe=k%9===0?.92:.62;
   for(let i=0;i<=count;i++){
-   const s=i/count,p=path.curve.getPointAt(s),t=path.curve.getTangentAt(s);
-   const spread=width*fan(s,path);
+   const {s,p,t,spread}=samples[i];
    const offset=((lane-.5)*2*fringe+Math.sin(s*8+phase)*.12+Math.sin(s*16+phase)*.035)*spread;
    const thickness=(.20+random(k+22)*.56)*(1-.4*s);
    for(let j=0;j<2;j++){const d=offset+(j?1:-1)*thickness;pos.push(p.x-t.y*d,p.y+t.x*d,0);uv.push(s,(k+(j?.95:.05))/lanes);}
@@ -78,6 +82,20 @@ function dustGeometry(path:FlowPath,width:number,seed:number,count:number){
  const g=new BufferGeometry();g.setAttribute('position',new Float32BufferAttribute(pos,3));g.setAttribute('aDirection',new Float32BufferAttribute(dir,2));g.setAttribute('aParams',new Float32BufferAttribute(params,3));return g;
 }
 
+// Keep asset URLs literal so the static exporter includes both resolutions.
+const mobileTextures=[
+ '/homepage-poc/dark-reference-flow/flow-fine-v2-mobile.webp',
+ '/homepage-poc/dark-reference-flow/planet-mobile.webp',
+ '/homepage-poc/motion-e4/mineral-fragments-mobile.webp',
+ '/homepage-poc/dark-reference-flow/moon-mobile.webp',
+];
+const desktopTextures=[
+ '/homepage-poc/dark-reference-flow/flow-fine-v2.webp',
+ '/homepage-poc/dark-reference-flow/planet.webp',
+ '/homepage-poc/motion-e4/mineral-fragments.webp',
+ '/homepage-poc/dark-reference-flow/moon.webp',
+];
+
 /** One canvas. All world positions are CSS pixels, Y down. Text remains native DOM. */
 export async function createReferenceRenderer(canvas:HTMLCanvasElement,options:{transparent?:boolean}={}){
  const renderer=new WebGLRenderer({canvas,alpha:!!options.transparent,antialias:true,powerPreference:'high-performance'});
@@ -85,7 +103,15 @@ export async function createReferenceRenderer(canvas:HTMLCanvasElement,options:{
  const scene=new Scene(),camera=new OrthographicCamera(0,1,0,1,.1,100);camera.position.z=10;
  const loader=new TextureLoader();const textures:Texture[]=[];
  let flow:Texture,planet:Texture,rocks:Texture,moon:Texture;
- try{[flow,planet,rocks,moon]=await Promise.all(['dark-reference-flow/flow-fine-v2.png','dark-reference-flow/planet.png','motion-e4/mineral-fragments.png','dark-reference-flow/moon.png'].map(async file=>{const t=await loader.loadAsync('/homepage-poc/'+file);t.colorSpace=SRGBColorSpace;textures.push(t);return t;}));}
+ const files=(canvas.clientWidth||innerWidth)<700?mobileTextures:desktopTextures;
+ try{
+  [flow,planet,rocks,moon]=await Promise.all(files.map(async url=>{
+   const texture=await loader.loadAsync(url);
+   texture.colorSpace=SRGBColorSpace;
+   textures.push(texture);
+   return texture;
+  }));
+ }
  catch(error){textures.forEach(t=>t.dispose());renderer.dispose();throw error;}
  const holeUniforms={uFlow:{value:flow},uSize:{value:new Vector2()},uCenter:{value:new Vector2()},uRadius:{value:200},uBirth:{value:0},uFormation:{value:0},uTime:{value:0}};
  const disk=new Mesh(new PlaneGeometry(2,2),new ShaderMaterial({vertexShader:screenVertex,fragmentShader:fieldFragment,uniforms:holeUniforms,transparent:true,depthTest:false,depthWrite:false}));disk.frustumCulled=false;disk.renderOrder=5;scene.add(disk);
@@ -106,7 +132,9 @@ export async function createReferenceRenderer(canvas:HTMLCanvasElement,options:{
  let layout=composition(1,1),paths:ReturnType<typeof makePath>[]=[],flowPaths:FlowPath[]=[],last=0,draws=0;
  const frameMs:number[]=[];let stamp=0;
  function resize(w:number,h:number){
-  layout=composition(w,h);renderer.setPixelRatio(Math.min(devicePixelRatio,layout.mobile?1.25:1.5));renderer.setSize(w,h,false);
+  const ratio=Math.min(devicePixelRatio,w<700?1.25:1.5);
+  if(paths.length && layout.w===w && layout.h===h && renderer.getPixelRatio()===ratio)return layout;
+  layout=composition(w,h);renderer.setPixelRatio(ratio);renderer.setSize(w,h,false);
   camera.right=w;camera.bottom=h;camera.updateProjectionMatrix();
   holeUniforms.uSize.value.set(w,h);holeUniforms.uCenter.value.set(layout.cx,layout.cy);holeUniforms.uRadius.value=layout.radius;
   ribbons.forEach(m=>{scene.remove(m);m.geometry.dispose();m.material.dispose();});ribbons.length=0;
