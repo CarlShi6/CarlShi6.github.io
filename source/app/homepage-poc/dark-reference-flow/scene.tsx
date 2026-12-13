@@ -5,6 +5,7 @@ import {createReferenceController,type ReferenceController} from './controller';
 import type {ThemeDarkController} from '../homepage-light-formation/controller';
 import styles from './study.module.css';
 import {ReferenceScanner} from './scanner';
+import {HomeIntroduction} from '../homepage-light-formation/home-introduction';
 
 /** Shared markup: the approved standalone and the homepage use the same scene. */
 export function ReferenceWorld({root,canvas,failed,integrated=false,scanner=false}:{root:RefObject<HTMLElement|null>;canvas:RefObject<HTMLCanvasElement|null>;failed:boolean;integrated?:boolean;scanner?:boolean}){
@@ -15,9 +16,11 @@ export function ReferenceWorld({root,canvas,failed,integrated=false,scanner=fals
    <canvas ref={canvas} className={styles.canvas} data-transition-canvas aria-hidden="true"/>
    <div className={styles.center} data-transition-role="dark-hole" aria-hidden="true"/>
    <div className={styles.identity} data-reference-identity data-transition-role="dark-identity">
-    <span>Design × Business × Technology</span><h1>Carl Shi</h1>
-    <p>I build at the intersection of AI, product, design, and technology. Currently exploring Product, Technical PM, and AI Product opportunities.</p>
-    <Link href="/carl-shi-resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</Link>
+    <span>Design × Business × Technology</span><h1 aria-label={integrated ? "Carl Shi — AI Product and Technical Product" : undefined}>Carl Shi</h1>
+    {integrated?<HomeIntroduction/>:<>
+     <p>I build at the intersection of AI, product, design, and technology. Currently exploring Product, Technical PM, and AI Product opportunities.</p>
+     <Link href="/carl-shi-resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</Link>
+    </>}
    </div>
    <Link className={styles.target} data-reference-target="projects" href="/homepage-poc/projects#projects" aria-label="Explore Carl Shi's projects"><span className={styles.targetFrame} aria-hidden="true"><i/><i/><i/><i/></span><span className={styles.targetHint}>Projects</span></Link>
    <Link className={`${styles.target} ${styles.rocks}`} data-reference-target="capabilities" href="/homepage-poc/projects#skills" aria-label="Explore skills and capabilities"><span className={styles.targetFrame} aria-hidden="true"><i/><i/><i/><i/></span></Link>

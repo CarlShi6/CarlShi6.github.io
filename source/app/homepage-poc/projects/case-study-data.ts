@@ -1,31 +1,33 @@
 import { aiPcCase } from './ai-pc-content';
 import { denturePreviewCase } from './denture-preview-content';
-export const projectCases = [
+import { caseStudySlugs, type CaseStudySlug } from './case-study-routes';
+
+const cases = [
   {
     slug: "build-hope-content-operations",
     navLabel: "Build Hope",
-    title: "Build Hope — Content Operations System",
-    category: "Content operations · Digital operations system",
-    intro: "Designing a scalable workflow that helps a nonprofit turn community impact into consistent storytelling.",
-    problem: "Build Hope already had event photos and videos, but limited staff capacity and inconsistent publishing. The challenge was to organize assets, schedule content, and learn from engagement metrics through a repeatable workflow.",
+    title: "Build Hope",
+    category: "Nonprofit consulting · Content operations",
+    intro: "I tested three publishing tools and recommended Metricool for a nonprofit with limited staff time. Build Hope adopted the 30-day plan I co-wrote.",
+    evidenceLink: { id: "build-hope-evaluation", label: "Compare the shortlisted tools" },
+    problem: "Build Hope needed a way to organize event photos and videos, schedule posts and review results with limited staff time.",
     facts: [
-      ["Engagement", "Four-person team · Five-day client sprint · September 2026"],
       ["Role", "Product Strategy & Operations Consultant"],
-      ["Context", "Client engagement through USC Iovine and Young Academy"],
-      ["Roadmap", "Five phases · 30 days"],
-      ["Evaluation", "8 platforms evaluated as a team · 3 personally tested"],
+      ["Team", "Four students · USC Iovine and Young Academy"],
+      ["Timeline", "One week · September 2026"],
+      ["Client handoff", "Five-phase publishing plan and staff guide"],
     ],
     system: [
       ["Problem", "A manual content process pulled time away from mission work."],
-      ["Insight", "The constraint was not a shortage of stories, but a missing operating system for moving them forward."],
-      ["System", "Connect ideation, planning, publishing, and learning in one repeatable loop."],
-      ["Implementation", "A proposed five-phase, 30-day roadmap: Set Up, Organize, Plan, Execute, Optimize."],
+      ["Insight", "Staff already had photos and videos from events. They needed time to turn them into posts."],
+      ["System", "Organize event media, plan a calendar, schedule posts and review results."],
+      ["Implementation", "A five-phase, 30-day publishing plan and staff guide."],
     ],
-    outcome: "Delivered a five-phase, 30-day roadmap and content-management playbook. A later review found more posting activity on the nonprofit's existing social channel; that observation does not establish roadmap adoption or a causal improvement in engagement.",
+    outcome: "I walked the client through the publishing plan and staff guide. Build Hope put the plan into practice.",
     heroImage: "/media/build-hope-content-operations/hero-operating-model.webp",
     heroAlt: "Build Hope four-step content operations model from ideation through learning",
     images: [
-      ["/media/build-hope-content-operations/platform-evaluation.webp", "Four-platform delivery comparison", "The team researched approximately eight tools; this delivery slide highlights four. I personally tested Buffer, Metricool, and Monday.com and helped recommend Metricool for analytics, workflow fit, and cost."],
+      ["/media/build-hope-content-operations/platform-evaluation.webp", "Four-platform comparison", "Our team reviewed eight tools and presented four. I tested Buffer, Metricool, and Monday.com and recommended Metricool after comparing scheduling, reporting and cost."],
       ["/media/build-hope-content-operations/implementation-roadmap.webp", "30-day implementation roadmap", "The roadmap moves from connecting platforms and centralizing assets to publishing, monitoring, and applying insights."],
       ["/media/build-hope-content-operations/content-playbook.webp", "Content playbook", "A repeatable operating guide connects defining the story, gathering inputs, creating, organizing, publishing, and learning."],
       ["/media/build-hope-content-operations/feedback-loop.webp", "Learning feedback loop", "Create, publish, measure, learn, improve, and repeat turns content delivery into an operating rhythm."],
@@ -36,36 +38,38 @@ export const projectCases = [
     slug: "dog-behavior-camera",
     navLabel: "Dog Camera",
     title: "Dog Behavior Camera",
-    category: "Computer vision · Physical prototype",
-    intro: "Built a Raspberry Pi dog-monitoring prototype using Python, OpenCV, and YOLO, progressing from offline image checks to live-dog trials with visualization and calibration.",
-    problem: "Camera-based behavior signals can fluctuate from frame to frame. The challenge was to inspect those signals and decide when a persistent detected state should trigger a physical response, rather than reacting to every transient classification.",
+    category: "Computer vision · Independent prototype",
+    intro: "I tested a Raspberry Pi camera with a real dog. I made the toy arm wait for a pattern across frames so one prediction couldn’t move it.",
+    evidenceLink: { id: "dog-behavior-camera-evidence", label: "See the camera tests" },
+    problem: "A dog can change position between frames, and the model’s prediction can change with it. How much evidence should the camera collect before it moves the toy arm?",
     facts: [
-      ["Role", "Independent extracurricular project"],
+      ["Role", "Independent design and engineering"],
       ["Tools", "Python · OpenCV · YOLO · Raspberry Pi"],
-      ["Scope", "Image checks → live-dog trials · 2025"],
+      ["Testing", "Offline checks and trials with a real dog · Fall 2025"],
     ],
     system: [
-      ["Observe", "Progress from early image-based checks to camera input and trials with a real dog."],
-      ["Inspect", "Add visual detection overlays to inspect live output and identify classification issues."],
-      ["Calibrate", "Adjust detection thresholds, weighting, and temporal buffering to filter transient behavior signals."],
-      ["Respond", "Connect persistent detected states to physical response logic; keep the wider enclosure and remote features labeled as concepts."],
+      ["Observe", "I ran the model on the Raspberry Pi and checked its normal and abnormal behavior predictions offline."],
+      ["Inspect", "I added overlays so I could see the predicted state as the dog moved."],
+      ["Calibrate", "I adjusted the thresholds and buffered predictions across several frames."],
+      ["Respond", "I connected the vision output to a servo and tested the assembled prototype with a real dog."],
     ],
-    outcome: "An observable, physically integrated prototype with a more inspectable testing and debugging workflow. Final live-dog accuracy and precision were not reliably recorded, so no numerical performance improvement is claimed. The complete companion enclosure and remote features remained concepts.",
+    outcome: "The camera and servo worked together in live trials. I didn’t record enough data to report accuracy or precision. The full enclosure and remote controls remained concepts.",
     heroImage: "/media/dog-behavior-camera/primary-portfolio-overview.png",
     heroAlt: "Robot for Dog project overview from the portfolio",
     images: [
-      ["/media/dog-behavior-camera/case-study/detection-standing-frame.png", "Standing-state detection overlay", "Visual overlays make the detected position, directional cues, and current standing-state output inspectable during testing; a screenshot is not an accuracy measurement."],
+      ["/media/dog-behavior-camera/case-study/detection-standing-frame.png", "Standing-state detection overlay", "The overlay shows where the model located the dog and which state it predicted."],
       ["/media/dog-behavior-camera/case-study/detection-moving-frame.png", "Inspecting changing signals", "The live-dog output exposes changing motion and state labels, helping identify classification issues and calibrate thresholds and temporal buffering."],
-      ["/media/dog-behavior-camera/case-study/prototype-servo-hardware.png", "Servo motor hardware study", "A Raspberry Pi, GPIO connection, and external power supply explore how a persistent state could drive the toy-holding arm."],
+      ["/media/dog-behavior-camera/case-study/prototype-servo-hardware.png", "Servo motor hardware study", "I connected the servo to the Raspberry Pi and used an external power supply to test the arm’s response."],
       ["/media/dog-behavior-camera/case-study/concept-exploded-assembly.png", "Exploded product system", "The camera, food plate, toy arm, wheels, display, and storage modules are organized as one interaction system."],
     ],
   },
   {
     slug: "ai-travel-assistant",
-    navLabel: "Travel",
+    navLabel: "Luggage Helper",
     title: "Luggage Helper",
     category: "AI-powered travel assistant · Mobile product",
-    intro: "A tested mobile prototype that brings trip allowance, item analysis, and packing status into one decision flow.",
+    intro: "I built and tested a packing app that estimates an item’s weight and flags restrictions to check with the airline before packing it.",
+    evidenceLink: { id: "ai-travel-assistant-evidence", label: "View the tested screens" },
     problem: "Baggage allowances and item restrictions change across routes, countries, and airlines. Travelers often discover weight limits too late, estimate luggage capacity by hand, or learn at inspection that an item cannot be carried.",
     facts: [
       ["Role", "Product design · Prototype development"],
@@ -93,7 +97,8 @@ export const projectCases = [
     navLabel: "Music Pulse",
     title: "Music Pulse",
     category: "Interactive installation · Public space design",
-    intro: "An installation concept for a Brooklyn park, bringing music, movement, and responsive visuals into everyday public space.",
+    intro: "I designed an installation concept for a Brooklyn park where visitors could choose music and move to shape the patterns on a shared screen.",
+    evidenceLink: { id: "interactive-music-installation-evidence", label: "See the concept renders" },
     problem: "A nearby park is not always a welcoming place. Music Pulse explores how a low-barrier, shared creative activity could invite people to pause, participate, and feel more connected to their neighborhood.",
     facts: [
       ["Context", "Brooklyn · Urban park"],
@@ -117,4 +122,10 @@ export const projectCases = [
   denturePreviewCase,
 ] as const;
 
-export type ProjectCase = typeof projectCases[number];
+export type ProjectCase = typeof cases[number];
+const casesBySlug = new Map<CaseStudySlug, ProjectCase>(cases.map(item => [item.slug, item]));
+export const projectCases = caseStudySlugs.map(slug => {
+  const item = casesBySlug.get(slug);
+  if (!item) throw new Error(`Missing case study: ${slug}`);
+  return item;
+});

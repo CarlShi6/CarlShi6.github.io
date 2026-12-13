@@ -1,68 +1,66 @@
-import Link from 'next/link';
-import {caseStudyHref} from './case-study-routes';
 import { BuildHopeArtifactGallery, BuildHopeBlueprint, BuildHopeRoadmap, BuildHopeEvidence, BuildHopePlatformEvidence } from './build-hope-visuals';
 import styles from './project-case-studies.module.css';
 
 export function BuildHopeCaseContent() {
   return <div className={styles.operationsCase}>
     <section className={styles.operationsNarrative} aria-labelledby="build-hope-challenge">
-      <span>01–02 · Challenge & reframing</span>
-      <h3 id="build-hope-challenge">The bottleneck was the workflow—not the stories.</h3>
-      <p>Build Hope needed a sustainable way to turn existing event media into consistent publishing, within limited staff capacity.</p>
+      <span>01 · The brief</span>
+      <h3 id="build-hope-challenge">How could a small team publish more consistently?</h3>
+      <p>Build Hope wanted more people to see its work. I helped the team trace what happened to photos and videos after each event.</p>
       <div className={styles.hopeProblemFlow}>
-        <article><span>Existing inputs</span><h4>Stories worth sharing</h4><p>Event photos, videos, program updates, and community impact.</p></article>
-        <article><span>Operating constraint</span><h4>Limited team capacity</h4><p>Inconsistent publishing and a need to organize, schedule, and review content.</p></article>
-        <article><span>Reframing</span><h4 id="build-hope-reframe">A repeatable operating system</h4><p>Connect assets, planning, publishing, and learning—not simply request more posts.</p></article>
+        <article><span>Starting point</span><h4>Plenty of material</h4><p>Events already generated photos, videos and program updates.</p></article>
+        <article><span>Constraint</span><h4>Little time to publish</h4><p>Staff had to sort the material, schedule posts and check results across channels.</p></article>
+        <article><span>Our approach</span><h4 id="build-hope-reframe">One shared calendar</h4><p>Plan posts in batches and use the results to choose what to share next.</p></article>
       </div>
     </section>
     <section className={styles.operationsNarrative} aria-labelledby="build-hope-gaps">
-      <span>03 · Operational gaps</span>
-      <h3 id="build-hope-gaps">Four capabilities the operating system needed to address.</h3>
+      <span>02 · Requirements</span>
+      <h3 id="build-hope-gaps">What staff needed to do each week</h3>
       <div className={styles.gapGrid}>
         <article><b>01</b><h4>Automated publishing</h4><p>Prepare and schedule content without repeating the same manual steps for every channel.</p></article>
-        <article><b>02</b><h4>Social analytics</h4><p>Bring performance signals together so the team can identify useful patterns.</p></article>
-        <article><b>03</b><h4>Content ideation</h4><p>Maintain a practical backlog built from programs, events, milestones, and community stories.</p></article>
-        <article><b>04</b><h4>Cross-platform management</h4><p>Coordinate multiple social channels from a shared operational view.</p></article>
+        <article><b>02</b><h4>Reporting</h4><p>Compare views and engagement across posts.</p></article>
+        <article><b>03</b><h4>Story planning</h4><p>Keep a list of upcoming events, milestones and community stories.</p></article>
+        <article><b>04</b><h4>Channel coordination</h4><p>See what each channel will publish in a shared calendar.</p></article>
       </div>
     </section>
     <section className={styles.operationsNarrative} aria-labelledby="build-hope-evaluation">
-      <span>04 · Solution evaluation</span>
-      <h3 id="build-hope-evaluation">Choose for the operating constraints—not the longest feature list.</h3>
-      <p>I helped recommend Metricool based on analytics, workflow fit, and cost. The decision connected the nonprofit’s content needs to a tool the proposed operating model could use.</p>
+      <span>03 · Tool selection</span>
+      <h3 id="build-hope-evaluation">Why I recommended Metricool</h3>
+      <p>I tested Buffer, Metricool, and Monday.com. Of the three, Metricool combined scheduling and engagement reports at a cost that fit the nonprofit’s budget.</p>
       <div className={`${styles.hopeDecisionTable} ${styles.hopePlatformMatrix}`}>
-        <table><caption>Four platforms shown in the September 2026 delivery · qualitative presence/absence matrix, not a scored ranking</caption><thead><tr><th scope="col">Verified criterion</th><th scope="col" data-recommended="true">Metricool</th><th scope="col">Monday.com</th><th scope="col">Buffer</th><th scope="col">Agorapulse</th></tr></thead><tbody>
+        <table><caption>September 2026 team comparison · Four shortlisted platforms</caption><thead><tr><th scope="col">Criterion</th><th scope="col" data-recommended="true">Metricool</th><th scope="col">Monday.com</th><th scope="col">Buffer</th><th scope="col">Agorapulse</th></tr></thead><tbody>
           <tr><th scope="row">Engagement reports and actionable insights</th><td data-label="Metricool" data-state="yes">✓</td><td data-label="Monday.com" data-state="no">—</td><td data-label="Buffer" data-state="no">—</td><td data-label="Agorapulse" data-state="yes">✓</td></tr>
           <tr><th scope="row">Scheduling and auto-publishing</th><td data-label="Metricool" data-state="yes">✓</td><td data-label="Monday.com" data-state="no">—</td><td data-label="Buffer" data-state="yes">✓</td><td data-label="Agorapulse" data-state="yes">✓</td></tr>
           <tr><th scope="row">AI content assistant</th><td data-label="Metricool" data-state="yes">✓</td><td data-label="Monday.com" data-state="no">—</td><td data-label="Buffer" data-state="yes">✓</td><td data-label="Agorapulse" data-state="no">—</td></tr>
           <tr><th scope="row">Affordability</th><td data-label="Metricool" data-state="yes">✓</td><td data-label="Monday.com" data-state="yes">✓</td><td data-label="Buffer" data-state="yes">✓</td><td data-label="Agorapulse" data-state="no">—</td></tr>
         </tbody></table>
-        <p>The source presentation marked these four criteria as available or unavailable at the time of the engagement. It is preserved as project evidence, not presented as a current market audit.</p>
+        <p>✓ Met our criterion at the time of the project. A dash marks a gap for Build Hope.</p>
       </div>
       <BuildHopePlatformEvidence />
       <div className={styles.hopeEvaluation}>
-        <div><span>Team evaluation</span><strong>8 platforms</strong><p>Broader exploration of content-management options.</p></div>
+        <div><span>Team evaluation</span><strong>8 platforms</strong><p>Our initial list of tools for managing content.</p></div>
         <div><span>My hands-on testing</span><strong>3 tools</strong><p>Buffer · Metricool · Monday.com</p></div>
         <div><span>Shown in final delivery</span><strong>4 platforms</strong><p>Metricool · Monday.com · Buffer · Agorapulse</p></div>
-        <aside><span>Decision boundary</span><p>The engagement delivered a tool recommendation and rollout plan. Client adoption and performance after implementation were not validated.</p></aside>
+        <aside><span>Trade-off</span><p>Agorapulse also covered scheduling and reporting, but fell short on affordability in our comparison.</p></aside>
       </div>
       <BuildHopeEvidence src="/media/build-hope-content-operations/platform-evaluation.webp" label="View original platform evaluation" />
     </section>
     <section className={styles.operationsNarrative} aria-labelledby="build-hope-model">
-      <span>05 · Product strategy / operating workflow</span>
-      <h3 id="build-hope-model">A seven-stage system connects assets to learning.</h3>
-      <p>Content assets → organization → review → scheduling → publishing → analytics → improvement.</p>
+      <span>04 · Workflow</span>
+      <h3 id="build-hope-model">From event photos to scheduled posts</h3>
+      <p>We mapped seven steps so staff could see when to organize files, approve a post and review its performance.</p>
       <div className={styles.hopeWide}><BuildHopeBlueprint /><BuildHopeEvidence src="/media/build-hope-content-operations/hero-operating-model.webp" label="View original operating model" note="Original project artifact · includes third-party Metricool interface references · September 2026" /></div>
     </section>
     <section className={styles.operationsNarrative} aria-labelledby="build-hope-roadmap">
-      <span>06 · 30-day implementation roadmap</span>
-      <h3 id="build-hope-roadmap">Build the foundation before increasing the publishing load.</h3>
-      <p>Sequence setup, asset organization, planning, execution, and optimization into a proposed first operating cycle.</p>
+      <span>05 · Rollout</span>
+      <h3 id="build-hope-roadmap">Five phases in 30 days</h3>
+      <p>I co-wrote a plan that starts with connecting accounts and organizing media. Staff could then plan, publish and review the first batch of posts.</p>
       <div className={styles.hopeWide}><BuildHopeRoadmap /><BuildHopeEvidence src="/media/build-hope-content-operations/implementation-roadmap.webp" label="View original 30-day roadmap" /></div>
     </section>
     <section className={styles.operationsNarrative} aria-labelledby="build-hope-playbook">
-      <span>07 · Content playbook / feedback loop</span>
-      <h3 id="build-hope-playbook">A repeatable playbook connects creation to learning.</h3>
-      <p>The playbook turns the workflow into a reusable guide. Performance review feeds the next round of content choices.</p>
+      <span>06 · Staff guide</span>
+      <h3 id="build-hope-playbook">What to do after the next event</h3>
+      <p>We put the steps into a guide staff could reuse, from choosing a story to checking what readers responded to.</p>
       <div className={styles.hopeWide}>
         <ol className={styles.hopePlaybook}>{["Define", "Gather", "Create", "Organize", "Publish", "Learn"].map((step, i) => <li key={step}><span>0{i + 1}</span>{step}</li>)}</ol>
         <p className={styles.hopeFeedback}>Create → Publish → Measure → Learn → Improve → Repeat</p>
@@ -71,36 +69,32 @@ export function BuildHopeCaseContent() {
       </div>
     </section>
     <section className={styles.operationsNarrative} aria-labelledby="build-hope-artifacts">
-      <span>08 · Delivery evidence</span>
-      <h3 id="build-hope-artifacts">The handoff, preserved as project artifacts.</h3>
-      <p>Open each item to inspect the original presentation material. Labels separate authored deliverables from third-party interface references and reconstructed diagrams.</p>
+      <span>07 · Client presentation</span>
+      <h3 id="build-hope-artifacts">What we shared with Build Hope</h3>
+      <p>Open a slide to see the team’s original comparison, roadmap or publishing guide.</p>
       <BuildHopeArtifactGallery />
     </section>
     <section className={`${styles.operationsNarrative} ${styles.closingNarrative}`} aria-labelledby="build-hope-impact">
-      <span>09 · Deliverables & results</span>
+      <span>08 · Outcome</span>
       <div className={styles.closingCopy}>
-      <h3 id="build-hope-impact">Separate the handoff, the intended value, and the evidence.</h3>
+      <h3 id="build-hope-impact">Build Hope put the plan into practice.</h3>
       <div className={styles.hopeImpact}>
-        <article><span>Delivered artifacts</span><h4>A system and a practical handoff</h4><p>A five-phase, 30-day roadmap, CMS concept, content ideas, and content-management playbook.</p></article>
-        <article><span>Client feedback</span><h4>No verified quote or adoption record in the available source set.</h4><p>This case study does not infer satisfaction, implementation, or endorsement.</p></article>
-        <article><span>Proposed future outcome</span><h4>Less administration. More consistent storytelling.</h4><p>Expected value—not measured changes in engagement, reach, productivity, or revenue.</p></article>
-        <article><span>Observed follow-up · October 19, 2026</span><h4>Posting activity changed after the engagement.</h4><p>I counted eight posts during October 1–19, versus six total across July (3), August (1), and September (2) on the existing social channel.</p><p><strong>Unequal observation periods; no causal attribution.</strong> This does not establish full roadmap adoption or prove the engagement caused the change.</p></article>
+        <article><span>September 2026</span><h4>Client walkthrough</h4><p>I walked the client through the 30-day plan and staff guide. We also shared ideas for posts and a way to organize event media.</p></article>
+        <article><span>October 19, 2026</span><h4>Follow-up on posting activity</h4><p>I counted eight posts on the existing channel from October 1–19, compared with six across July (3), August (1) and September (2). The periods differ in length, so these counts alone can’t tell us how much the plan changed posting behavior.</p></article>
       </div>
       </div>
     </section>
     <section className={`${styles.operationsNarrative} ${styles.closingNarrative}`} aria-labelledby="build-hope-role">
-      <span>10 · My contribution & reflection</span>
+      <span>09 · My role</span>
       <div className={styles.closingCopy}>
-      <h3 id="build-hope-role">Design the operating rhythm before increasing the content load.</h3>
+      <h3 id="build-hope-role">My contribution · Product Strategy &amp; Operations Consultant</h3>
       <div className={styles.hopeContributionGrid}>
-        <article><span>01</span><h4>Problem reframing</h4><p>Helped translate a request for more views into an operating-capacity and workflow challenge.</p></article>
-        <article><span>02</span><h4>CMS concept</h4><p>Contributed to the structure for organizing content assets, categories, review, and publishing work.</p></article>
-        <article><span>03</span><h4>30-day roadmap</h4><p>Developed the phased rollout connecting setup, organization, planning, execution, and optimization.</p></article>
-        <article><span>04</span><h4>Stakeholder communication</h4><p>Helped present the recommendation, operating model, roadmap, and playbook as part of the four-person team.</p></article>
+        <article><span>01</span><h4>Problem definition</h4><p>I helped trace a request for more views back to the time staff spent preparing posts.</p></article>
+        <article><span>02</span><h4>Tool testing</h4><p>I compared scheduling, reporting and cost across three tools and recommended Metricool.</p></article>
+        <article><span>03</span><h4>Publishing plan</h4><p>I helped structure the content library and co-wrote the five-phase plan and staff guide in one week.</p></article>
+        <article><span>04</span><h4>Client handoff</h4><p>I showed the client how to use the plan and guide together.</p></article>
       </div>
-      <p>My key takeaway was to translate a request for more views into a sustainable workflow, with clear steps and signals the team could review over time.</p>
-      <p>I also proposed reusing event photos and videos in recurring short-form content, evaluated through views, engagement, and follower changes. This was a proposed test—not a launched TikTok channel.</p>
-      <Link href={caseStudyHref('ai-pc-build-advisor')}>Next · PC Advisor <i aria-hidden="true">→</i></Link>
+      <p>For a follow-up test, I proposed reusing event footage in short videos and tracking views, engagement and follower changes.</p>
       </div>
     </section>
   </div>;

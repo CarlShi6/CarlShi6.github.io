@@ -15,11 +15,15 @@ export function useSpecimenScan(reduced: boolean, focusReturn?: (id: string | nu
   const focusResolver = useRef(focusReturn);
   useEffect(() => { focusResolver.current = focusReturn; }, [focusReturn]);
   const restoringFocus = useRef(false);
+  // Removing a panel can dispatch pointerenter on the trigger underneath a
+  // stationary cursor. Wait for fresh input before reopening that trigger.
+  const dismissedTrigger = useRef<HTMLElement | null>(null);
+  const allowHover = useCallback(() => { dismissedTrigger.current = null; }, []);
   const clear = useCallback(() => { timers.current.forEach(clearTimeout); timers.current = []; }, []);
   const set = useCallback((next: State) => { current.current = next; setState(next); }, []);
   const later = useCallback((fn: () => void, delay: number) => { timers.current.push(setTimeout(fn, delay)); }, []);
   const inspect = useCallback((id: string, element: HTMLElement) => {
-    if (restoringFocus.current || current.current.phase === 'selected') return;
+    if (restoringFocus.current || dismissedTrigger.current === element || current.current.phase === 'selected') return;
     if (current.current.id === id && current.current.phase === 'revealed') { clear(); return; }
     clear(); origin.current = element;
     if (reduced || visited.current.has(id)) { set({ id, phase: 'revealed' }); return; }
@@ -36,11 +40,13 @@ export function useSpecimenScan(reduced: boolean, focusReturn?: (id: string | nu
     set({ id: current.current.id, phase: 'dismissed' });
     later(() => set({ id: null, phase: 'idle' }), reduced ? 0 : 180);
     if (restore) {
+      dismissedTrigger.current = origin.current;
+      window.addEventListener('pointermove', allowHover, {once:true, passive:true});
       restoringFocus.current = true;
       (focusResolver.current?.(current.current.id, origin.current) ?? origin.current)?.focus({ preventScroll: true });
       restoringFocus.current = false;
     }
-  }, [clear, later, reduced, set]);
+  }, [allowHover, clear, later, reduced, set]);
   const leave = useCallback(() => {
     if (['selected', 'dismissed', 'idle'].includes(current.current.phase)) return;
     clear(); later(() => {
@@ -49,15 +55,16 @@ export function useSpecimenScan(reduced: boolean, focusReturn?: (id: string | nu
     }, 140);
   }, [clear, later, dismiss]);
   useEffect(() => {
-    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); dismiss(true); } };
+    const escape = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); dismiss(true); } else allowHover(); };
     const outside = (e: PointerEvent) => {
+      allowHover();
       if (!(e.target instanceof Element) || e.target.closest('[data-scan-boundary]')) return;
       dismiss();
     };
     const hidden = () => { if (document.hidden && current.current.phase !== 'selected') dismiss(); };
     window.addEventListener('keydown', escape); window.addEventListener('pointerdown', outside);
     document.addEventListener('visibilitychange', hidden);
-    return () => { clear(); window.removeEventListener('keydown', escape); window.removeEventListener('pointerdown', outside); document.removeEventListener('visibilitychange', hidden); };
-  }, [clear, dismiss]);
+    return () => { clear(); window.removeEventListener('pointermove', allowHover); window.removeEventListener('keydown', escape); window.removeEventListener('pointerdown', outside); document.removeEventListener('visibilitychange', hidden); };
+  }, [allowHover, clear, dismiss]);
   return { ...state, inspect, select, leave, dismiss };
 }

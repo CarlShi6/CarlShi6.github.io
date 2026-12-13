@@ -64,7 +64,7 @@ export function HopeWorkflowExplorer() {
     <p className={styles.hopeInteractionHint}>Select a stage to trace how content moves through the system.</p>
     <div className={styles.hopeStageControls} role="group" aria-label="Explore content workflow">{stages.map((s,i)=><button type="button" key={s[0]} aria-pressed={active===i} aria-controls={panelId} onClick={()=>setActive(i)}><HopeStageIcon stage={i}/><span><small>0{i+1}</small>{s[0]}</span></button>)}</div>
     <div id={panelId} className={styles.hopeWorkflowPanel}>
-      <div className={styles.hopeArtFrame} key={active}><WorkflowArt stage={active}/><span>Reconstructed diagram from verified project information · not client software</span></div>
+      <div className={styles.hopeArtFrame} key={active}><WorkflowArt stage={active}/><span>Workflow illustration based on our client presentation</span></div>
       <div className={styles.hopeStageDetail} aria-live="polite" aria-atomic="true"><span>0{active+1} · {stage[0]}</span><h4>{stage[1]}</h4><p>{stage[2]}</p><dl><div><dt>Input</dt><dd>{stage[3]}</dd></div><div><dt>Handoff</dt><dd>{stage[4]}</dd></div></dl></div>
     </div>
     <div className={styles.hopeWorkflowFooter}><span>Ideate → Plan → Publish → Learn ↶</span><button type="button" onClick={()=>setActive((active+1)%stages.length)}>{active===3?"Back to ideation":"Next stage"} <span aria-hidden="true">→</span></button></div>
@@ -99,7 +99,7 @@ export function HopeOperationsExplorer() {
       {operationsStages.map((item, index) => <button key={item[0]} type="button" role="tab" aria-selected={active === index} aria-controls={panelId} tabIndex={active === index ? 0 : -1} onClick={() => goToStage(index)} onKeyDown={(event) => selectWithKeyboard(event, index)}><small>{String(index + 1).padStart(2, "0")}</small><span>{item[0]}</span><i aria-hidden="true">View stage</i></button>)}
     </div>
     <div id={panelId} className={styles.hopeOperationsPanel} role="tabpanel" aria-live="polite">
-      <span>{String(active + 1).padStart(2, "0")} / {String(operationsStages.length).padStart(2, "0")} · Proposed workflow</span>
+      <span>{String(active + 1).padStart(2, "0")} / {String(operationsStages.length).padStart(2, "0")} · Publishing workflow</span>
       <h4>{stage[0]}</h4>
       <strong>{stage[1]}</strong>
       <p>{stage[2]}</p>
@@ -112,7 +112,6 @@ export function HopeOperationsExplorer() {
         <button type="button" onClick={() => goToStage(active + 1)} disabled={active === operationsStages.length - 1} aria-label="Next workflow stage">Next <span aria-hidden="true">→</span></button>
       </div>
     </div>
-    <p className={styles.hopeOperationsBoundary}>This is a recommendation—not evidence of client implementation.</p>
   </div>;
 }
 
@@ -144,7 +143,7 @@ function RoadmapPhaseArt({ phase }: { phase: number }) {
       {phase === 3 && <><rect x="205" y="83" width="210" height="112" rx="4"/><path d="M310 159V48m-31 33 31-33 31 33M230 111h57m-57 24h98m-98 24h45M425 88l45-25m-45 58 60 5m-60 28 47 28"/></>}
       {phase === 4 && <><path d="M217 165v-42m62 42V91m62 74v-25m62 25V66M198 183h231"/><path d="M219 76c35-37 102-45 150-20 32 17 53 48 57 82"/><path d="m410 119 16 19 16-20"/><circle cx="219" cy="76" r="9"/></>}
     </svg>
-    <figcaption><span>Reconstructed diagram from verified project information</span><strong>{label}</strong></figcaption>
+    <figcaption><span>Illustration based on the 30-day plan</span><strong>{label}</strong></figcaption>
   </figure>;
 }
 
@@ -155,7 +154,7 @@ export function HopeRoadmapExplorer() {
   const index=phases.findIndex(p=>day>=p.start&&day<=p.end);
   const phase=phases[index];
   return <div className={styles.hopeInteractiveRoadmap}>
-    <div className={styles.hopeTimelineHeading}><span>Proposed rollout · 30 days</span><p>Explore the plan, one phase at a time.</p></div>
+    <div className={styles.hopeTimelineHeading}><span>Publishing plan · 30 days</span><p>Choose a phase to see the tasks for that period.</p></div>
     <div className={styles.hopeDayControl}><label htmlFor={sliderId}>Drag to explore <strong>Day {day} / 30</strong></label><input id={sliderId} type="range" min="1" max="30" step="1" value={day} aria-valuetext={`Day ${day}: ${phase.title}`} onChange={e=>setDay(Number(e.target.value))}/><div aria-hidden="true"><span>Day 1</span><span>Day 15</span><span>Day 30</span></div></div>
     <div className={styles.hopeGantt} role="group" aria-label="Select an implementation phase">
       <div className={styles.hopeGanttAxis} aria-hidden="true"><span>Phase</span><span>01</span><span>15</span><span>30</span></div>
@@ -172,6 +171,5 @@ export function HopeRoadmapExplorer() {
       </div>)}
     </div>
     <p className={styles.hopeSelectionStatus} role="status" aria-live="polite" aria-atomic="true">{`Day ${day}: ${phase.title}. ${phase.description} Intended output: ${phase.output}.`}</p>
-    <p className={styles.hopeRoadmapNote}>Conceptual implementation plan · The marker explores the proposed schedule. It does not indicate implementation progress or completed work.</p>
   </div>;
 }

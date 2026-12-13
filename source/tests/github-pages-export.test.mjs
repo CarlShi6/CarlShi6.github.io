@@ -51,9 +51,25 @@ test("omits experiment entry modules and unused artwork without removing shared 
   for(const path of audit.includedAssets)await access(new URL(path.slice(1),output));
 });
 
+test("every case opens with a direct link to its own evidence", async () => {
+  for (const slug of caseStudySlugs) {
+    const html = await readFile(new URL(caseStudyHref(slug).slice(1) + "index.html", output), "utf8");
+    const opening = html.split(`id="${slug}"`)[1]?.split("</header>")[0];
+    const target = opening?.match(/<a\b[^>]*href="#([^"]+)"/)?.[1];
+    assert.ok(target, `Missing evidence shortcut on ${slug}`);
+    assert.notEqual(target, slug);
+    assert.equal(html.split(`id="${target}"`).length, 2, `Expected one destination for #${target}`);
+    if (slug === "ai-pc-build-advisor") {
+      assert.match(opening, /single-photo test/);
+      assert.match(opening, /2\.5 seconds, down from 10\.8/);
+      assert.match(opening, /about 16 seconds/);
+    }
+  }
+});
+
 test("includes the current Build Hope narrative and interactive controls", async () => {
   const html = await readFile(new URL("homepage-poc/projects/case-studies/build-hope-content-operations/index.html", output), "utf8");
-  for (const content of ["My contribution · Product Strategy", "qualitative presence/absence matrix, not a scored ranking", "Explore the proposed content operations workflow", "In this phase · Proposed tasks", "Unequal observation periods; no causal attribution", "does not establish full roadmap adoption"]) assert.ok(html.includes(content), content);
+  for (const content of ["My contribution · Product Strategy", "September 2026 team comparison", "Explore the proposed content operations workflow", "In this phase · Proposed tasks", "The periods differ in length", "Build Hope put the plan into practice"]) assert.ok(html.includes(content), content);
   assert.match(html, /type="range" min="1" max="30"/);
   assert.doesNotMatch(html, /Alphabet|Saratoga/);
 });
@@ -62,4 +78,52 @@ test("exports the current résumé and skill artwork", async () => {
   const digest = bytes => createHash("sha256").update(bytes).digest("hex");
   assert.equal(digest(await readFile(new URL("carl-shi-resume.pdf", output))), digest(await readFile(new URL("../public/carl-shi-resume.pdf", import.meta.url))));
   for (const name of ["ai", "build", "design", "strategy"]) await access(new URL(`media/skill-objects/${name}.png`, output));
+});
+
+test("the project directory ships small previews and defers offscreen video posters", async () => {
+  const html = await readFile(new URL("homepage-poc/projects/index.html", output), "utf8");
+  const pictures = [...html.matchAll(/<picture>(.*?)<\/picture>/g)].map(match => match[1]);
+  assert.equal(pictures.length, caseStudySlugs.length);
+  assert.match(pictures[0], /loading="eager"/);
+  let mobileBytes = 0;
+  for (const picture of pictures) {
+    const preview = picture.match(/<source\b[^>]*\bsrcset="([^"]+)"/i)?.[1];
+    const fallback = picture.match(/<img\b[^>]*\bsrc="([^"]+)"/)?.[1];
+    assert.ok(fallback && fallback.startsWith('/media/'));
+    await access(new URL(fallback.slice(1), output));
+    mobileBytes += (await readFile(new URL((preview ?? fallback).slice(1), output))).length;
+  }
+  assert.ok(mobileBytes < 160 * 1024, 'avoid downloading full case assets for directory thumbnails');
+  const clips = [...html.matchAll(/<video\b[^>]*>/g)].map(match => match[0]);
+  assert.equal(clips.length, 2);
+  for (const clip of clips) {
+    assert.match(clip, /preload="none"/);
+    assert.doesNotMatch(clip, /\sposter=/);
+    const poster = clip.match(/data-poster="([^"]+)"/)?.[1];
+    assert.ok(poster);
+    await access(new URL(poster.slice(1), output));
+  }
+});
+
+test("ships the original Denture captures and three ApplySpace team prototype screens", async () => {
+  const captureNames = ["entry", "review", "adjust", "depth", "before", "after", "draft", "record"];
+  for (const [page, directory, expected] of [
+    ["homepage-poc/projects/case-studies/denture-preview/index.html", "/media/denture-preview/", captureNames.map(name => `original-${name}.webp`)],
+    ["homepage-poc/projects/index.html", "/media/applyspace/", ["job-posting.jpg", "application-materials.jpg", "quick-recall.jpg"]],
+  ]) {
+    const html = await readFile(new URL(page, output), "utf8");
+    const images = new Set();
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/gi)) {
+      const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
+      if (!src?.startsWith(directory)) continue;
+      assert.match(tag, /\balt="[^"]+"/, `Missing image description for ${src}`);
+      await access(new URL(src.slice(1), output));
+      images.add(src);
+    }
+    assert.deepEqual([...images].sort(), expected.map(name => directory + name).sort(), page);
+  }
+  const archive = await readFile(new URL("homepage-poc/projects/index.html", output), "utf8");
+  assert.match(archive, /<img\b[^>]*\bsrc="\/media\/denture-preview\/original-cover\.webp"/);
+  assert.doesNotMatch(archive, /<img\b[^>]*\bsrc="\/media\/denture-preview\/denture-preview-poster\.jpg"/);
+  await access(new URL("media/denture-preview/original-cover.webp", output));
 });

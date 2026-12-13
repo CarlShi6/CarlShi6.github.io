@@ -13,11 +13,12 @@ export function ProjectPaper({project,kind='project',scan,reduced,fine,penPrevie
  const id='paper-'+project.id,paperSvg=useRef<SVGSVGElement>(null),button=useRef<HTMLButtonElement>(null),pointerType=useRef(''),facts=projectFacts[project.id];
  const active=scan.id===project.id&&scan.phase!=='dismissed',expanded=active&&['revealed','selected'].includes(scan.phase);
  const inspect=()=>{if(button.current)scan.inspect(project.id,button.current);};
- const label=kind==='project'?'Selected project':'Capabilities';
- const lines=[label,project.title,...(kind==='project'?['What',facts.what,'Role',facts.role.replaceAll('Â·','·'),'Verified deliverable',facts.deliverable]:[project.summary,'Capabilities',project.detail])];
+ const label=kind==='project'?'Selected project':project.eyebrow;
+ const lines=[label,project.title,...(kind==='project'?['What',facts.what,'Role',facts.role.replaceAll('Â·','·'),'Verified deliverable',facts.deliverable]:[project.summary,'Tools & methods',project.detail])];
  const total=lines.join('').length;
  const write=(index:number)=><WrittenText text={lines[index]} offset={lines.slice(0,index).join('').length} step={Math.min(.012,1.8/total)} animate={penPreview&&expanded&&fine&&!reduced}/>;
  const editorial=editorialPreview&&kind==='project';
+ const action=kind==='project'?'View case study':'See example';
  return <div className={styles.paper} data-editorial-project={editorial||undefined} data-selected={expanded} data-pen-preview={penPreview} data-scan-boundary onPointerEnter={e=>{if(e.pointerType==='mouse')inspect();}} onPointerLeave={e=>{
    const focused=document.activeElement;
    if(focused&&e.currentTarget.contains(focused)&&focused.matches(':focus-visible'))return;
@@ -43,12 +44,16 @@ export function ProjectPaper({project,kind='project',scan,reduced,fine,penPrevie
    <span className={styles.tagNumber}>{write(0)}</span>
    <span className={styles.tagTitle}>{write(1)}</span>
   </button>
+  {editorialPreview&&expanded&&<button type="button" className={styles.close} aria-label="Close preview" onClick={()=>scan.dismiss(true)}>×</button>}
   <div id={`${id}-reading`} className={styles.tagReading} inert={!expanded} aria-hidden={!expanded}>
    {editorial?<div className={styles.readingFlow} tabIndex={expanded?0:-1} role="region" aria-label={`${project.title} image and project details`}>
     {expanded&&project.image&&<Image src={project.image} alt={`${project.title} — original project artifact`} width={400} height={225} unoptimized className={styles.projectImage}/>}
     <dl className={styles.projectFacts}><div><dt>{write(2)}</dt><dd>{write(3)}</dd></div><div><dt>{write(4)}</dt><dd>{write(5)}</dd></div><div><dt>{write(6)}</dt><dd>{write(7)}</dd></div></dl>
    </div>:kind==='project'?<dl><dt>{write(2)}</dt><dd>{write(3)}</dd><dt>{write(4)}</dt><dd>{write(5)}</dd><dt>{write(6)}</dt><dd>{write(7)}</dd></dl>:<><p>{write(2)}</p><dl><dt>{write(3)}</dt><dd>{write(4)}</dd></dl></>}
-   <div className={styles.tagActions}><Link href={project.href} prefetch={expanded}>{kind==='project'?'Look Closer':'Explore skill'} <span aria-hidden="true">↗</span></Link>{project.id==='ai-pc-build-advisor'&&<AiPcLiveLink compact/>}</div>
+   <div className={styles.tagActions}>
+    <Link href={project.href} prefetch={false} aria-label={`${action}: ${project.title}`}>{action} <span aria-hidden="true">→</span></Link>
+    {project.id==='ai-pc-build-advisor'&&<AiPcLiveLink compact/>}
+   </div>
   </div>
  </div>;
 }

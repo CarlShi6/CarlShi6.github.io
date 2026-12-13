@@ -4,11 +4,14 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { aiPcPreview } from './projects/ai-pc-content';
 import { denturePreviewCase, denturePreviewSummary } from './projects/denture-preview-content';
-import { caseStudyHref } from './projects/case-study-routes';
+import { chapterFragmentNavigation } from './chapter-fragment-navigation';
+import { PortfolioContact } from './portfolio-contact';
+import { skillSpacecraft } from './space-system.data';
+import { caseStudyHref, caseStudySlugs, type CaseStudySlug } from './projects/case-study-routes';
 import Image from "next/image";
 import { StaticHomeLink } from './static-home-link';
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { AccordionGallery } from "./accordion-gallery";
+import { AccordionGallery, type AccordionGalleryItem } from "./accordion-gallery";
 import { EditorialMotion } from "./editorial-motion";
 import { CursorHint } from "./cursor-hint";
 import { CsLogo } from "./cs-logo";
@@ -20,196 +23,52 @@ import styles from "./unified-detail.module.css";
 gsap.registerPlugin(ScrollTrigger);
 const LivingNetworkScene = lazy(() => import('./spatial-scenes').then(module => ({ default: module.LivingNetworkScene })));
 
-type DetailItem = {
-  title: string;
-  description: string;
-  signal: string;
-  skills?: readonly string[];
-  image?: string;
-  compactMedia?: boolean;
-  evidence?: { title: string; href: string; image: string };
-};
-
-type BranchDetail = {
-  eyebrow: string;
-  title: string;
-  intro: string;
-  items: readonly DetailItem[];
-  closing: string;
-};
-
-const details: Record<SpatialBranch, BranchDetail> = {
-  projects: {
-    eyebrow: "Project archive",
-    title: "Six systems. One product practice.",
-    intro: "A visual index of client work, working prototypes, and design concepts that make complex decisions easier to understand.",
-    items: [
-      {
-        title: "Build Hope — Content Operations System",
-        description: "Designed a five-phase, 30-day content operations roadmap for a nonprofit, turning limited team capacity and inconsistent publishing into a practical content-management workflow.",
-        signal: "Client engagement · Content operations · Implementation roadmap",
-        image: "/media/build-hope-content-operations/hero-operating-model.webp",
-        compactMedia: true,
-      },
-      {
-        title: "AI PC Build Advisor",
-        description: aiPcPreview.summary,
-        signal: "Photo-to-build · 3D editing · Early access",
-        image: aiPcPreview.image,
-      },
-      {
-        title: "Dog Behavior Camera",
-        description: "Built a Raspberry Pi dog-monitoring prototype with Python, OpenCV, and YOLO, progressing from image checks to live-dog trials with visual overlays and calibration.",
-        signal: "Computer vision · Physical prototype",
-        image: "/media/dog-behavior-camera/case-study/detection-moving-frame.png",
-      },
-      {
-        title: "Luggage Helper",
-        description: "A mobile travel assistant that tracks luggage weight, analyzes items, flags restrictions, and keeps a trip-specific packing checklist.",
-        signal: "AI-assisted travel · Smart luggage management",
-        image: "/media/luggage-helper/app-showcase-flow.png",
-      },
-      {
-        title: "Music Pulse",
-        description: "An interactive park installation concept that turns music and movement into a shared visual experience in Brooklyn.",
-        signal: "Interactive installation · Public space · Music",
-        image: "/media/music-pulse/device-front.png",
-        compactMedia: true,
-      },
-      {
-        title: denturePreviewCase.title,
-        description: denturePreviewSummary,
-        signal: denturePreviewCase.category,
-        image: denturePreviewCase.heroImage,
-        compactMedia: true,
-      },
-    ],
-    closing: "The projects differ in medium, but share the same intent: make complex systems understandable, testable, and useful.",
-  },
-  skills: {
-    eyebrow: "Skill field",
-    title: "Skills, organized by practice.",
-    intro: "Methods and tools I have used to shape products, build software, and test prototypes.",
-    items: [
-      {
-        title: "Technical",
-        description: "Hands-on software work across frontend, APIs, and data workflows.",
-        signal: "Code · Systems",
-        skills: ["Python", "C++", "JavaScript", "Vue 3", "REST APIs", "MongoDB", "Postman", "Git / GitHub", "Linux"],
-      },
-      {
-        title: "AI & Data",
-        description: "Computer vision prototyping and selected prior ML framework experience.",
-        signal: "Model · Evidence",
-        skills: ["OpenCV", "YOLO", "Raspberry Pi", "Prior exposure: PyTorch, TensorFlow / Keras, scikit-learn, TensorRT"],
-      },
-      {
-        title: "Product",
-        description: "Turning ambiguous needs into a focused scope, roadmap, and decision framework.",
-        signal: "Need · Direction",
-        skills: ["Product strategy", "Requirements", "User needs analysis", "Feature prioritization", "MVP scoping", "Roadmapping", "Metrics", "Technical evaluation"],
-      },
-      {
-        title: "Design & Research",
-        description: "Making system logic understandable through flows, prototypes, and testing.",
-        signal: "Insight · Experience",
-        skills: ["User flows", "Wireframing", "Usability testing", "Product prototyping", "Interaction design", "Information architecture", "Figma"],
-      },
-      {
-        title: "Hardware & Delivery",
-        description: "Connecting software decisions to physical prototypes and deployable outputs.",
-        signal: "Prototype · Reality",
-        skills: ["Raspberry Pi", "Computer vision", "Physical prototyping", "Prototype testing"],
-      },
-    ],
-    closing: "The strongest product work happens between these categories—not inside only one of them.",
-  },
-  systems: {
-    eyebrow: "System logic",
-    title: "From uncertain signal to working system.",
-    intro: "A repeatable way to turn complexity into structure without forcing every problem into the same template.",
-    items: [
-      {
-        title: "Frame",
-        description: "Find the real user decision beneath the visible request, then define the outcome the system must support.",
-        signal: "Signal → problem",
-      },
-      {
-        title: "Model",
-        description: "Expose constraints, dependencies, failure modes, and the decision logic connecting inputs to outcomes.",
-        signal: "Constraints → logic",
-      },
-      {
-        title: "Build",
-        description: "Create the smallest credible product surface that makes the system tangible enough to evaluate.",
-        signal: "Logic → prototype",
-      },
-      {
-        title: "Learn",
-        description: "Use product behavior and evidence to refine both the experience and the system behind it.",
-        signal: "Evidence → iteration",
-      },
-    ],
-    closing: "Good systems do not display their complexity. They use it to give people a clearer next decision.",
-  },
-  education: {
-    eyebrow: "Learning trajectory",
-    title: "Computer science, design, and business in one practice.",
-    intro: "A technical foundation expanded through interdisciplinary graduate work and applied product building.",
-    items: [
-      {
-        title: "NYU",
-        description: "B.S. Computer Science; Minor in Integrated Media Design. Graduated May 2026.",
-        signal: "NYU · 05/2026",
-      },
-      {
-        title: "USC",
-        description: "M.S. Integrated Design, Business and Technology. Expected graduation May 2028.",
-        signal: "USC · Expected 05/2028",
-      },
-    ],
-    closing: "My approach connects computer science, design, and business to make technical products useful to people.",
-  },
-  about: {
-    eyebrow: "Identity signal",
-    title: "Technical by training. Product-minded by practice.",
-    intro: "I connect technical possibility with the decisions people actually need to make.",
-    items: [
-      {
-        title: "Product focus",
-        description: "AI products and decision-support systems where capability is complex but the experience must remain clear.",
-        signal: "AI product · Technical PM",
-      },
-      {
-        title: "Technical practice",
-        description: "Python, JavaScript, Vue 3, APIs, and product decisions informed by testing and user needs. My AI PC prototype uses React and TypeScript through AI-assisted implementation.",
-        signal: "Product surface ↔ system",
-      },
-      {
-        title: "Experience",
-        description: "Build Hope client consultant through USC; Assistant Software Engineer Intern at Xfanatical. Internal-app features merged through reviewed pull requests.",
-        signal: "Consult · build · evaluate",
-      },
-      {
-        title: "Based",
-        description: "Los Angeles & San Francisco Bay Area, California\nOpen to opportunities in both regions across AI Product, Technical Product, and Program Management.",
-        signal: "LA · Bay Area · Available",
-      },
-    ],
-    closing: "I am most useful when the technology is complex, the direction is still forming, and a team needs a clear path from capability to value.",
-  },
-};
-
 const branchOrder: SpatialBranch[] = ["projects", "skills", "about"];
 const sectionLinks = branchOrder.map((item) => ({ href: `#${item}`, label: item.charAt(0).toUpperCase() + item.slice(1) }));
-const projectSlugs = [
-  "build-hope-content-operations",
-  "ai-pc-build-advisor",
-  "dog-behavior-camera",
-  "ai-travel-assistant",
-  "interactive-music-installation",
-  "denture-preview",
-] as const;
+// The map positions describe the medium, independent of the reading order.
+const cards: Record<CaseStudySlug, Omit<AccordionGalleryItem, "href"> & { position: number }> = {
+  "ai-pc-build-advisor": {
+    title: "AI PC Build Advisor", position: 1,
+    category: "AI product · Independent project",
+    description: aiPcPreview.summary,
+    image: aiPcPreview.image,
+  },
+  "build-hope-content-operations": {
+    title: "Build Hope", position: 0,
+    category: "Client work · USC student consulting",
+    description: "I compared three tools and co-wrote a 30-day publishing plan and staff guide. The nonprofit put the plan into practice.",
+    image: "/media/previews/build-hope.webp",
+    thumbnail: "/media/previews/build-hope-small.webp",
+  },
+  "denture-preview": {
+    title: denturePreviewCase.title, position: 5,
+    category: "3D editing · Independent case study",
+    description: denturePreviewSummary,
+    image: denturePreviewCase.heroImage,
+    thumbnail: "/media/previews/denture-small.webp",
+  },
+  "dog-behavior-camera": {
+    title: "Dog Behavior Camera", position: 2,
+    category: "Computer vision · Hardware prototype",
+    description: "I connected a Raspberry Pi camera to a servo and tested the prototype with a real dog. A single detection can’t trigger movement.",
+    image: "/media/previews/dog-camera.webp",
+    thumbnail: "/media/previews/dog-camera-small.webp",
+  },
+  "ai-travel-assistant": {
+    title: "Luggage Helper", position: 3,
+    category: "Mobile UX · Tested prototype",
+    description: "Travelers can check estimated weight and potential restrictions as they add items to a trip’s packing list.",
+    image: "/media/previews/luggage.webp",
+    thumbnail: "/media/previews/luggage-small.webp",
+  },
+  "interactive-music-installation": {
+    title: "Music Pulse", position: 4,
+    category: "Spatial design · Installation concept",
+    description: "A concept for a Brooklyn park where visitors’ movements shape a shared visualization of music.",
+    image: "/media/previews/music-pulse.webp",
+  },
+};
+const galleryItems = caseStudySlugs.map(slug => ({ ...cards[slug], href: caseStudyHref(slug) }));
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -225,13 +84,94 @@ function useReducedMotion() {
   return reduced;
 }
 
+// Screens 02, 03 and 09 of the team's published ApplySpace prototype.
+const applicationSteps = [
+  {
+    name: "Job posting", file: "job-posting",
+    alt: "ApplySpace showing the Figma product management internship, role notes and interview progress",
+    caption: "Alex opens the Figma internship to check which interview round comes next.",
+  },
+  {
+    name: "Résumé", file: "application-materials",
+    alt: "Application materials with Alex’s fourth résumé version selected for the Figma role",
+    caption: "Alex selects résumé version 4 for this role. The job notes stay with that version.",
+  },
+  {
+    name: "Interview", file: "quick-recall",
+    alt: "Quick Recall showing the submitted résumé version and the second interview with the hiring manager",
+    caption: "Before round two, Alex searches for Figma and finds the exact résumé sent on October 3.",
+  },
+];
+
+function ApplySpaceStory() {
+  return (
+    <article className={styles.teamProject} id="applyspace" aria-labelledby="applyspace-title">
+      <header>
+        <small>IDSN 523 · Four-person course project</small>
+        <h3 id="applyspace-title">ApplySpace</h3>
+        <p>Which résumé did you send? ApplySpace keeps each job posting with the files you submitted.</p>
+        <p>I built the early flows for importing a job link, attaching a résumé and tracking interviews.</p>
+      </header>
+      <fieldset className={styles.applicationFlow}>
+        <legend>Follow one application through the team prototype</legend>
+        <div>
+          {applicationSteps.map(({ name, file, caption, alt }, index) => (
+            <Fragment key={file}>
+              <input type="radio" id={`application-${file}`} name="applyspace-step" defaultChecked={index === 0} aria-controls={`screen-${file}`} />
+              <label htmlFor={`application-${file}`}>{name}</label>
+              <figure id={`screen-${file}`}>
+                <a href={`/media/applyspace/${file}.jpg`} target="_blank" rel="noreferrer" aria-label={`Open full-size ${name.toLowerCase()} screenshot in a new tab`}>
+                  <Image src={`/media/applyspace/${file}.jpg`} width={694} height={434} unoptimized loading="lazy" alt={alt} />
+                </a>
+                <figcaption>{caption}</figcaption>
+              </figure>
+            </Fragment>
+          ))}
+        </div>
+      </fieldset>
+      <div className={styles.teamProjectCopy}>
+        <small>Team prototype with Mengbo Chen, Xinyi (CC) Cui and Eileen Zhang.</small>
+        <div className={styles.teamProjectLinks}>
+          <a href="https://eileenyhz.github.io/applyspace-fp2/">Team presentation <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/eileenyhz/applyspace">Team repository <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function BranchDetailPage({ branch }: { branch: SpatialBranch }) {
   const [theme] = usePortfolioTheme();
   const root = useRef<HTMLElement>(null);
   const motionVideos = useRef<HTMLDivElement>(null);
   const cursor = useRef({ x: 0.5, y: 0.5, active: false });
   const reducedMotion = useReducedMotion();
+  const [showNetwork, setShowNetwork] = useState(false);
   const [activeBranch, setActiveBranch] = useState<SpatialBranch>(branchOrder.includes(branch) ? branch : "projects");
+
+  useEffect(() => {
+    // Only the archive's decorative network responds to a mouse. Avoid starting
+    // a WebGL context on touch-only devices or when motion is disabled.
+    const media = matchMedia("(any-pointer: fine) and (prefers-reduced-motion: no-preference)");
+    const sync = () => setShowNetwork(media.matches);
+    sync();
+    media.addEventListener("change", sync);
+    return () => media.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    // preload="none" delays the MP4 but browsers still fetch a normal poster
+    // immediately. Load stills just ahead of scrolling, even in reduced motion.
+    const posters = new IntersectionObserver(entries => {
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLVideoElement)) continue;
+        if (target.dataset.poster) target.poster = target.dataset.poster;
+        posters.unobserve(target);
+      }
+    }, { rootMargin: "320px 0px" });
+    motionVideos.current?.querySelectorAll("video").forEach(video => posters.observe(video));
+    return () => posters.disconnect();
+  }, []);
 
   useEffect(() => {
     const videos = Array.from(motionVideos.current?.querySelectorAll("video") ?? []);
@@ -254,15 +194,17 @@ export function BranchDetailPage({ branch }: { branch: SpatialBranch }) {
   }, [reducedMotion]);
 
   useEffect(() => {
-    const requested = window.location.hash.slice(1) as SpatialBranch;
-    const target = branchOrder.includes(requested) ? requested : branchOrder.includes(branch) ? branch : "projects";
+    const requested = document.getElementById(window.location.hash.slice(1));
+    const chapter = requested?.closest<HTMLElement>("[data-chapter]")?.id as SpatialBranch | undefined;
+    const target = chapter ?? (branchOrder.includes(branch) ? branch : "projects");
     window.requestAnimationFrame(() => {
       setActiveBranch(target);
       if (target !== "projects" || window.location.hash) {
         const scrollingElement = document.documentElement;
         const previousBehavior = scrollingElement.style.scrollBehavior;
         scrollingElement.style.scrollBehavior = "auto";
-        document.getElementById(target)?.scrollIntoView({ block: "start" });
+        const anchor = chapter ? requested : document.getElementById(target);
+        anchor?.scrollIntoView({ block: "start" });
         window.requestAnimationFrame(() => { scrollingElement.style.scrollBehavior = previousBehavior; });
       }
     });
@@ -276,7 +218,7 @@ export function BranchDetailPage({ branch }: { branch: SpatialBranch }) {
     const updateActiveBranch = () => {
       window.cancelAnimationFrame(updateFrame);
       updateFrame = window.requestAnimationFrame(() => {
-        const anchor = window.innerHeight * 0.2;
+        const anchor = Math.max(116, window.innerHeight * 0.2);
         const visible = [...sections].reverse().find((section) => section.getBoundingClientRect().top <= anchor) ?? sections[0];
         if (visible) setActiveBranch(visible.id as SpatialBranch);
       });
@@ -334,9 +276,10 @@ export function BranchDetailPage({ branch }: { branch: SpatialBranch }) {
       }}
       onPointerLeave={() => { cursor.current.active = false; }}
     >
+      <script dangerouslySetInnerHTML={{ __html: chapterFragmentNavigation }} />
       <CursorHint />
       <div className={styles.networkBackdrop} aria-hidden="true">
-        {theme === 'dark' && <Suspense fallback={null}><LivingNetworkScene
+        {theme === 'dark' && showNetwork && <Suspense fallback={null}><LivingNetworkScene
           hovered={activeBranch}
           reducedMotion={reducedMotion}
           cursor={cursor}
@@ -357,171 +300,139 @@ export function BranchDetailPage({ branch }: { branch: SpatialBranch }) {
         <LineSidebar ariaLabel="Portfolio section navigation" items={sectionLinks} activeIndex={branchOrder.indexOf(activeBranch)} accentColor="var(--text)" textColor="var(--rail-muted)" markerColor="var(--line-bright)" markerLength={22} markerGap={10} maxShift={4} itemGap={18} fontSize={0.875} proximityRadius={65} smoothing={130} onItemClick={jumpToSection} />
       </aside>
       <nav className={styles.mobileSectionNav} aria-label="Portfolio section navigation">
-        <label htmlFor="portfolio-section">On this page</label>
-        <select id="portfolio-section" value={activeBranch} onChange={(event) => jumpToSection(branchOrder.indexOf(event.target.value as SpatialBranch))}>
-          {sectionLinks.map((item, index) => <option key={item.href} value={branchOrder[index]}>{String(index + 1).padStart(2, "0")} · {item.label}</option>)}
-        </select>
+        {sectionLinks.map((item, index) => (
+          <a key={item.href} href={item.href} aria-current={branchOrder[index] === activeBranch ? "location" : undefined}>
+            {item.label}
+          </a>
+        ))}
       </nav>
 
-      {branchOrder.map((chapter, chapterIndex) => {
-        const detail = details[chapter];
-        return (
-          <Fragment key={chapter}>
-          {chapter === "about" && (
-            <section className={styles.designExtension} aria-labelledby="design-experiments-title">
-              <header className={styles.designExtensionIntro} data-reveal>
-                <small>Beyond the case studies</small>
-                <h2 id="design-experiments-title">Other Work</h2>
-                <p>Explorations in game development, 3D animation, and visual storytelling.</p>
-              </header>
-              <div className={styles.designExtensionGrid} ref={motionVideos}>
-                <figure data-reveal>
-                  <video autoPlay muted loop playsInline preload="metadata" poster="/media/design-experiments/unity-game-poster.jpg" aria-hidden="true">
-                    <source src="/media/design-experiments/unity-game.mp4" type="video/mp4" />
-                  </video>
-                  <figcaption>
-                    <h3>Unity game scene</h3>
-                    <p>A short top-down combat scene from a game I built in Unity.</p>
-                  </figcaption>
-                </figure>
-                <figure data-reveal>
-                  <video autoPlay muted loop playsInline preload="metadata" poster="/media/design-experiments/blender-animation-poster.jpg" aria-hidden="true">
-                    <source src="/media/design-experiments/blender-animation.mp4" type="video/mp4" />
-                  </video>
-                  <figcaption>
-                    <h3>Blender animation</h3>
-                    <p>A rendered sci-fi sequence exploring composition, lighting, and motion.</p>
-                  </figcaption>
-                </figure>
-              </div>
-            </section>
-          )}
-          <section className={`${styles.chapter} ${chapter === "projects" ? styles.projectsChapter : ""} ${chapter === "skills" || chapter === "about" ? styles.editorialChapter : ""}`} id={chapter} data-chapter={chapter}>
-            <header className={styles.chapterHeader} data-reveal={chapter === "projects" ? undefined : true}>
-              <div className={styles.chapterMarker} aria-hidden="true">
-                <span>{String(chapterIndex + 1).padStart(2, "0")}</span>
-                <i />
-              </div>
-              <div>
-                {chapter !== "skills" && chapter !== "about" && <span>{detail.eyebrow}</span>}
-                {chapter === "projects" ? <h1><EditorialMotion text="Projects" /></h1> : <h2>{chapter}</h2>}
-                {chapter !== "skills" && chapter !== "about" && <h3>{detail.title}</h3>}
-                <p>{detail.intro}</p>
-              </div>
+      <section className={`${styles.chapter} ${styles.projectsChapter}`} id="projects" data-chapter="projects">
+        <header className={styles.chapterHeader}>
+          <div>
+            <h1><EditorialMotion text="Projects" /></h1>
+            <p>Six case studies<span className={styles.projectScope}> in AI products, client work and interactive prototypes</span> · <a href="#applyspace">ApplySpace team project</a></p>
+          </div>
+        </header>
+        <AccordionGallery typographyMotion items={galleryItems} />
+
+        <ApplySpaceStory />
+
+        <details className={styles.mapDisclosure} onToggle={() => ScrollTrigger.refresh()}>
+          <summary>Explore the six case studies by context</summary>
+          <section className={styles.projectMap} aria-labelledby="project-map-title">
+            <header>
+              <h3 id="project-map-title">Where each project fits</h3>
+              <p>Choose a case by the kind of experience it supports and where people use it.</p>
             </header>
-
-            {chapter === "projects" && (
-              <>
-                <AccordionGallery
-                  typographyMotion
-                  items={detail.items.map((item, index) => ({
-                    title: projectSlugs[index] === "build-hope-content-operations" ? "Build Hope" : item.title,
-                    category: item.signal,
-                    description: item.description,
-                    image: item.image!,
-                    compactMedia: item.compactMedia,
-                    href: caseStudyHref(projectSlugs[index]),
-                  }))}
-                />
-
-                <section className={styles.projectMap} data-reveal aria-labelledby="project-map-title">
-                  <header>
-                    <small>PROJECT SYSTEM MAP</small>
-                    <h4 id="project-map-title">One practice across different product contexts.</h4>
-                    <p>The projects move between digital and physical environments, and between decision support and experiential interaction.</p>
-                  </header>
-                  <div className={styles.quadrantMap}>
-                    <span className={styles.axisTop}>Decision support</span>
-                    <span className={styles.axisBottom}>Experiential interaction</span>
-                    <span className={styles.axisLeft}>Digital interface</span>
-                    <span className={styles.axisRight}>Physical environment</span>
-                    {detail.items.map((item, index) => (
-                      <div className={styles.mapNode} data-project={index} key={`map-${item.title}`}>
-                        <div className={styles.mapThumb}>
-                          <Image src={item.image!} alt="" fill sizes="120px" unoptimized />
-                        </div>
-                        <strong>{item.title}</strong>
-                      </div>
-                    ))}
+            <div className={styles.quadrantMap}>
+              <span className={styles.axisTop}>Decision support</span>
+              <span className={styles.axisBottom}>Experiential interaction</span>
+              <span className={styles.axisLeft}>Digital interface</span>
+              <span className={styles.axisRight}>Physical environment</span>
+              {galleryItems.map((item) => (
+                <a href={item.href} className={styles.mapNode} data-project={item.position} key={`map-${item.title}`}>
+                  <div className={styles.mapThumb}>
+                    <Image src={item.thumbnail ?? item.image} alt="" fill sizes="120px" unoptimized />
                   </div>
-                </section>
-              </>
-            )}
-
-            {chapter === "skills" && (
-              <div className={styles.skillsOverview} data-skills-overview>
-                {detail.items.map((item, index) => (
-                  <article className={styles.skillEntry} key={item.title} aria-labelledby={`skill-category-${index}`}>
-                    <h3 id={`skill-category-${index}`}>{item.title}</h3>
-                    <div className={styles.skillBody}>
-                      <p>{item.description}</p>
-                      <ul className={styles.skillList} aria-label={`${item.title} skills`}>
-                        {item.skills?.map((skill) => <li className={skill.startsWith('Prior exposure:') ? styles.skillQualification : undefined} key={skill}>{skill}</li>)}
-                      </ul>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {chapter === "systems" && (
-              <ol className={styles.systemFlow}>
-                {detail.items.map((item, index) => (
-                  <li data-reveal key={item.title}>
-                    <div className={styles.systemGlyph} data-step={index} aria-hidden="true"><i /><i /><i /></div>
-                    <span>{item.signal}</span>
-                    <h4>{item.title}</h4>
-                    <p>{item.description}</p>
-                  </li>
-                ))}
-              </ol>
-            )}
-
-            {chapter === "education" && (
-              <div className={styles.educationTimeline}>
-                {detail.items.map((item, index) => (
-                  <article
-                    data-reveal
-                    key={item.title}
-                    tabIndex={0}
-                    aria-label={`${item.title}: ${item.description}`}
-                  >
-                      <div className={styles.schoolLogoPanel}>
-                        {index === 0
-                          ? <Image src="/education/nyu-logo.svg" alt="New York University" width={210} height={36} unoptimized />
-                          : <Image src="/education/usc-primary-official.png" alt="University of Southern California" width={1024} height={219} unoptimized />}
-                      </div>
-                    <div>
-                      <small>{item.signal}</small>
-                      <h4>{item.title}</h4>
-                      <p>{item.description}</p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            )}
-
-            {chapter === "about" && (
-              <div className={styles.aboutField}>
-                <div className={styles.aboutEducation}>
-                  <h3>Education</h3>
-                  <div>
-                    <p><strong>USC Iovine and Young Academy</strong><span>M.S. Integrated Design, Business and Technology · Expected May 2028</span></p>
-                    <p><strong>New York University</strong><span>B.S. Computer Science · May 2026</span></p>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            <p className={styles.chapterClosing} data-reveal>{detail.closing}</p>
-            {chapter === "about" && <div className={styles.contactActions}>
-              <a href="mailto:carlshi617@gmail.com?subject=Portfolio%20conversation">carlshi617@gmail.com <span aria-hidden="true">↗</span></a>
-              <a href="/carl-shi-resume.pdf" target="_blank" rel="noopener noreferrer">View résumé <span>PDF ↗</span></a>
-            </div>}
+                  <strong>{item.title}</strong>
+                </a>
+              ))}
+            </div>
           </section>
-          </Fragment>
-        );
-      })}
+        </details>
+
+        <section className={styles.designExtension} aria-labelledby="design-experiments-title">
+          <header className={styles.designExtensionIntro}>
+            <small>Beyond the case studies</small>
+            <h2 id="design-experiments-title">Other Work</h2>
+            <p>Explorations in game development, 3D animation, and visual storytelling.</p>
+          </header>
+          <div className={styles.designExtensionGrid} ref={motionVideos}>
+            <figure>
+              <video controls muted loop playsInline preload="none" data-poster="/media/design-experiments/unity-game-poster.jpg" aria-label="Unity game scene">
+                <source src="/media/design-experiments/unity-game.mp4" type="video/mp4" />
+              </video>
+              <figcaption>
+                <h3>Unity game scene</h3>
+                <p>A short top-down combat scene from a game I built in Unity.</p>
+              </figcaption>
+            </figure>
+            <figure>
+              <video controls muted loop playsInline preload="none" data-poster="/media/design-experiments/blender-animation-poster.jpg" aria-label="Blender animation">
+                <source src="/media/design-experiments/blender-animation.mp4" type="video/mp4" />
+              </video>
+              <figcaption>
+                <h3>Blender animation</h3>
+                <p>A rendered sci-fi sequence exploring composition, lighting, and motion.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+      </section>
+
+      <section className={`${styles.chapter} ${styles.editorialChapter}`} id="skills" data-chapter="skills">
+        <header className={styles.chapterHeader} data-reveal>
+          <div className={styles.chapterMarker} aria-hidden="true"><span>02</span></div>
+          <div>
+            <h2>skills</h2>
+            <p>Explore the product decisions, prototypes and tests behind my work.</p>
+          </div>
+        </header>
+        <div className={styles.skillsOverview} data-skills-overview>
+          {skillSpacecraft.map(skill => (
+            <article className={styles.skillEntry} key={skill.id} id={skill.id}>
+              <h3>{skill.title}</h3>
+              <div className={styles.skillBody}>
+                <p>{skill.summary}</p>
+                <ul className={styles.skillList} aria-label={`${skill.title} skills`}>
+                  {skill.detail.split(" · ").map(tool => <li key={tool}>{tool}</li>)}
+                </ul>
+                <a className={styles.evidenceLink} href={skill.href}>{skill.action} <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className={`${styles.chapter} ${styles.editorialChapter}`} id="about" data-chapter="about">
+        <header className={styles.chapterHeader} data-reveal>
+          <div className={styles.chapterMarker} aria-hidden="true"><span>03</span></div>
+          <div>
+            <h2>about</h2>
+            <p>I’m Jiahao (Carl) Shi, a USC master’s student with a computer science degree from NYU. I build and test AI products. I’m based in Los Angeles and the San Francisco Bay Area.</p>
+            <PortfolioContact className={styles.contactActions} />
+          </div>
+        </header>
+        <div className={styles.aboutField}>
+          <section className={styles.experience} aria-labelledby="experience-title">
+            <h3 id="experience-title">Experience</h3>
+            <article className={styles.skillEntry}>
+              <h4>Build Hope <small>Sep 2026</small></h4>
+              <div className={styles.skillBody}>
+                <strong>Product Strategy &amp; Operations Consultant</strong>
+                <p>In a USC student consulting project, I recommended Metricool after comparing scheduling, reporting and cost across three tools. I co-wrote a 30-day plan and staff guide in one week and walked the client through both.</p>
+                <a className={styles.evidenceLink} href={caseStudyHref("build-hope-content-operations")}>Read the client case study <span aria-hidden="true">→</span></a>
+              </div>
+            </article>
+            <article className={styles.skillEntry}>
+              <h4>Xfanatical <small>Jun – Sep 2025</small></h4>
+              <div className={styles.skillBody}>
+                <strong>Assistant Software Engineer Intern</strong>
+                <p>I connected Vue 3 interfaces to Python APIs backed by MongoDB. I worked with engineers overseas on 8 reviewed pull requests for employee profiles, leave management and analytics.</p>
+                <p>I traced incorrect profile values to how the API handled missing fields, checked the fix in Postman and documented the API.</p>
+              </div>
+            </article>
+          </section>
+          <div className={styles.aboutEducation}>
+            <h3>Education</h3>
+            <div>
+              <p><strong>University of Southern California</strong><span>USC Iovine and Young Academy</span><span>M.S. in Integrated Design, Business and Technology · Expected May 2028</span></p>
+              <p><strong>New York University</strong><span>B.S. in Computer Science, minor in Integrated Media Design · May 2026</span></p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <footer className={styles.detailFooter}>
         <StaticHomeLink className={styles.homePageLink}>

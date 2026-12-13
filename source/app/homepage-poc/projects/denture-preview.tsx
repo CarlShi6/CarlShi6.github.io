@@ -1,56 +1,112 @@
-import Link from 'next/link';
-import { dentureMedia, denturePreviewCase } from './denture-preview-content';
+import Image from 'next/image';
+import { dentureMedia } from './denture-preview-content';
 import styles from './denture-preview.module.css';
 
-export function DenturePreviewVideo() {
+type EditorFigureProps = {
+  src: string;
+  alt: string;
+  caption?: string;
+  width: number;
+  height: number;
+  eager?: boolean;
+  fullSize?: boolean;
+  className?: string;
+};
+
+function EditorFigure({ src, alt, caption, width, height, eager = false, fullSize = false, className = '' }: EditorFigureProps) {
+  const screenshot = <Image src={src} alt={alt} width={width} height={height} unoptimized loading={eager ? 'eager' : 'lazy'} />;
+  return <figure className={`${styles.editorFigure} ${className}`}>
+    {fullSize ? <a className={styles.zoom} href={src} target="_blank" rel="noreferrer" aria-label={`Open full screenshot in a new tab: ${alt}`}>
+      {screenshot}
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M9 5H5v4m10-4h4v4M5 15v4h4m10-4v4h-4" /></svg>
+    </a> : screenshot}
+    {caption && <figcaption>{caption}</figcaption>}
+  </figure>;
+}
+
+export function DenturePreviewHero() {
+  return <EditorFigure src={dentureMedia.review} width={1725} height={980} eager fullSize
+    alt="Review models screen of the Denture Preview prototype with the full upper denture assembly"
+    caption="The full assembly in the prototype’s model-review workspace." />;
+}
+
+function DenturePreviewVideo() {
   return <figure className={styles.walkthrough}>
-    <video controls playsInline preload="none" poster={dentureMedia.poster} aria-label="Denture Preview: 45-second synthetic 3D model walkthrough" aria-describedby="denture-video-caption">
+    <video controls playsInline preload="none" poster={dentureMedia.illustrationPoster} aria-label="Illustrated editing sequence on a separate synthetic model" aria-describedby="denture-video-caption">
       <source src={dentureMedia.video} type="video/mp4" />
       <track kind="captions" src={dentureMedia.captions} srcLang="en" label="English" />
       <a href={dentureMedia.video}>Download the Denture Preview walkthrough</a>
     </video>
-    <figcaption id="denture-video-caption">45-second walkthrough · Original synthetic 3D model · English captions. Illustrates editing states; not patient data or clinical validation.</figcaption>
+    <figcaption id="denture-video-caption">This separate illustration uses a synthetic model to explain the editing sequence. English captions are available.</figcaption>
   </figure>;
+}
+
+function SurfaceComparison() {
+  const views = [
+    {value: 'before', label: 'Before · Current draft', image: dentureMedia.before, className: styles.beforeFrame,
+      alt: 'Before selected in the comparison dialog, showing the current upper denture base',
+      caption: 'Current draft. The selected area retains its saved surface.'},
+    {value: 'after', label: 'After · Candidate', image: dentureMedia.after, className: styles.afterFrame,
+      alt: 'After selected at the same camera position, with a candidate preview and 119 changed vertices reported',
+      caption: 'Candidate. The editor reports 119 changed vertices and a maximum displacement of 0.028 file units.'},
+  ] as const;
+  return <fieldset className={styles.comparison} aria-label="Compare the same denture surface">
+    <input className={styles.choice} type="radio" name="denture-surface" id="denture-show-before" value="before" defaultChecked />
+    <label htmlFor="denture-show-before">{views[0].label}</label>
+    <input className={styles.choice} type="radio" name="denture-surface" id="denture-show-after" value="after" />
+    <label htmlFor="denture-show-after">{views[1].label}</label>
+    {views.map(view => <EditorFigure key={view.value} className={view.className}
+      src={view.image} width={1450} height={950} fullSize alt={view.alt} caption={view.caption} />)}
+  </fieldset>;
 }
 
 export function DenturePreviewContent() {
   return <div className={styles.case}>
-    <section className={styles.section} aria-labelledby="denture-opportunity">
-      <span className={styles.eyebrow}>01 · The review decision</span>
-      <h3 id="denture-opportunity">Keep the draft. Try a different finish.</h3>
-      <p>{denturePreviewCase.problem}</p>
-      <ol className={styles.flow} aria-label="Proposed editing workflow">
-        {['Review the models', 'Choose a part or area and its tool', 'Adjust and compare', 'Review the draft'].map((step, index) => <li key={step}><span>0{index + 1}</span>{step}</li>)}
-      </ol>
-      <p>Showing a reference model does not select it for editing. The active object and highlighted surface tell the dentist where the next adjustment will land.</p>
-    </section>
-    <section className={styles.section} aria-labelledby="denture-stippling">
-      <span className={styles.eyebrow}>02 · A focused tool</span>
-      <h3 id="denture-stippling">Why I started with stippling.</h3>
-      <p>Stippling adds a pattern of small dimples to the gum-colored denture base. I chose it because the dentist can make three concrete decisions: where the pattern belongs, how pronounced it should be, and whether the result looks right. A repeating pattern also gives a slider a clear job. It changes the depth of the dimples across the selected surface. The dentist can inspect the effect without placing each dimple by hand.</p>
-    </section>
-    <section className={styles.section} aria-labelledby="denture-before">
-      <span className={styles.eyebrow}>03 · The comparison baseline</span>
-      <h3 id="denture-before">What counts as “Before”?</h3>
-      <p>Imagine the dentist has already smoothed the base. If Before goes back to the original file, switching to After shows two changes at once. The dentist has to guess which differences came from smoothing and which came from stippling.</p>
-      <p>I made Before the <strong>current adopted draft</strong>. In this example, both views include Smooth. After adds the proposed dimples, and the camera stays in the same position. The dentist can try a different depth or discard the candidate. Only <strong>Apply to draft</strong> adds the finish to the draft.</p>
-      <dl className={styles.comparison} aria-label="Before and After use the same adopted draft">
-        <div><dt>Before</dt><dd>Current draft<br /><strong>Smooth retained</strong></dd></div>
-        <div><dt>After</dt><dd>Current draft + candidate<br /><strong>Smooth + proposed Stippling</strong></dd></div>
-      </dl>
-    </section>
-    <section className={styles.section} aria-labelledby="denture-apply">
-      <span className={styles.eyebrow}>04 · Reversible decisions</span>
-      <h3 id="denture-apply">What happens after Apply?</h3>
-      <p>Each adopted adjustment keeps its object, region, tool, and parameters. When the dentist reopens Stippling, the previous depth is still there. Before now shows the adopted texture. After shows the proposed replacement. Updating edits that same record, so the texture never gets stamped onto itself a second time.</p>
-      <p>Withdrawal is a separate decision. Withdrawing Stippling removes the adopted texture and returns this example to the smoothed base. The original model remains available throughout.</p>
-    </section>
-    <section className={styles.section} aria-labelledby="denture-verified">
-      <span className={styles.eyebrow}>05 · Evidence & next questions</span>
-      <h3 id="denture-verified">What I could verify.</h3>
-      <p>The local prototype performs surface edits on a 3D mesh. I checked that a saved record could be reopened and adjusted, that discarding a trial preserved the adopted finish, and that an adopted edit survived a browser refresh. For the public video, I recreated the edit sequence on an original synthetic 3D denture.</p>
-      <p>The next question is whether dentists reach the right review decision with less effort. I would compare matched tasks in the existing review workflow and this prototype, measuring unaided completion and hands-on time. I would also ask dentists to predict what will change before moving the slider. That would reveal whether the control makes sense even when the task ends successfully. Clinical suitability and printed texture remain open questions.</p>
-      <Link className={styles.back} href="/homepage-poc/projects#projects">Back to all projects →</Link>
+    <div className={styles.flow}>
+      <section id="denture-opportunity" className={styles.spread} aria-labelledby="denture-entry-title">
+        <div className={styles.copy}>
+          <h2 id="denture-entry-title">The design comes back for review.</h2>
+          <p>In this walkthrough, the dentist wants to keep the base shape and try a little texture on the gum. I placed <strong>Review design</strong> on the approval screen so they can open the returned assembly and try that change.</p>
+        </div>
+        <EditorFigure className={styles.scene} src={dentureMedia.entry} width={1425} height={938} fullSize
+          alt="Needs Approval screen with a Review design button for the returned full denture assembly" />
+      </section>
+      <section id="denture-stippling" className={`${styles.spread} ${styles.detailSpread}`} aria-labelledby="denture-tool-title">
+        <div className={styles.copy}>
+          <h2 id="denture-tool-title">Try a finish on one small area.</h2>
+          <p>The dentist selects <strong>Area 1</strong> on the full base. I kept the dimple pattern fixed so they could focus on depth. In this trial, the recess is set to <strong>0.028 file units</strong>.</p>
+        </div>
+        <EditorFigure className={styles.scene} src={dentureMedia.adjust} width={1725} height={980} fullSize
+          alt="Adjust and compare screen with a patch highlighted on the upper denture base above the teeth" />
+        <EditorFigure className={styles.detail} src={dentureMedia.depth} width={344} height={252}
+          alt="Stippling settings for Full base, Area 1, showing Fine dimples and recess depth 0.028" />
+      </section>
+      <section id="denture-before" className={styles.spread} aria-labelledby="denture-compare-title">
+        <div className={styles.copy}>
+          <h2 id="denture-compare-title">What changed on the surface?</h2>
+          <p>With the depth set, the dentist can switch between the current draft and the candidate. I kept the camera fixed so a subtle change in texture can be judged from exactly the same angle.</p>
+        </div>
+        <SurfaceComparison />
+      </section>
+      <section id="denture-apply" className={`${styles.spread} ${styles.detailSpread}`} aria-labelledby="denture-draft-title">
+        <div className={styles.copy}>
+          <h2 id="denture-draft-title">Save an adjustment you can reopen.</h2>
+          <p><strong>Apply to draft</strong> saves the finish as one Stippling adjustment. The record keeps its area and depth together, with <strong>Edit</strong> and <strong>Withdraw</strong> available when the dentist returns to the draft.</p>
+        </div>
+        <EditorFigure className={styles.scene} src={dentureMedia.draft} width={1725} height={980} fullSize
+          alt="Review draft screen after applying the Stippling candidate to the selected patch of the full denture base" />
+        <EditorFigure className={styles.detail} src={dentureMedia.record} width={344} height={209}
+          alt="One saved Stippling adjustment for Full base, Area 1, depth 0.028, with Edit and Withdraw buttons" />
+      </section>
+    </div>
+    <section id="denture-verified" className={styles.notes} aria-labelledby="denture-verified-title">
+      <h2 id="denture-verified-title">What I tested myself</h2>
+      <p>I compared edits with the original, undid one change at a time and reopened saved drafts to check which edits persisted. I also discarded a trial without changing the finish I had already saved.</p>
+      <p>Next I would ask dentists to predict the slider’s effect, then compare unaided completion and hands-on time on matched review tasks. Clinical suitability and printed texture remain open questions.</p>
+      <details className={styles.replay}>
+        <summary>Watch a separate synthetic-model illustration <span>45 sec</span></summary>
+        <DenturePreviewVideo />
+      </details>
     </section>
   </div>;
 }

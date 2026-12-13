@@ -111,7 +111,9 @@ export function HomepageBotanicalScan({sceneRef,rig}:{sceneRef:RefObject<HTMLDiv
     const restY=small?Math.min(...group.map(p=>p.y))+30+Math.floor(j/2)*60:a.y+28+(j%2)*10;
     const safeY=identity&&restingX+360*restScale>identity.left&&restingX<identity.right?Math.min(restY,identity.top-500*restScale-12):restY;
     const x=opened?clamp(right?restingX:restingX+360*restScale-360*scale,14,innerWidth-360*scale-14):clamp(restingX,10,innerWidth-360*restScale-10);
-    const y=opened?clamp(restY+24*restScale-24*scale,top+82,top+vh-500*scale-12):safeY;
+    // Leave the illustration credit clear on phones whenever the viewport allows.
+    const bottomGap=small&&refined?44:12;
+    const y=opened?clamp(restY+24*restScale-24*scale,top+82,top+Math.max(82,vh-500*scale-bottomGap)):safeY;
     const target={x,y,scale};wrappers.current[i]?.setAttribute('data-chosen',String(opened));
     if(animate){tweens[i]?.kill();context.add(()=>{tweens[i]=gsap.to(poses[i],{...target,duration:reduced?0:.38,ease:'power3.out',onUpdate:()=>draw(i)});});}
     else if(!tweens[i]?.isActive()){Object.assign(poses[i],target);draw(i);}else draw(i);

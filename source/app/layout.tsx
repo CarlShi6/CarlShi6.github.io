@@ -5,23 +5,26 @@ import "./globals.css";
 export async function generateMetadata(): Promise<Metadata> {
   const metadataBase = new URL("https://carlshi6.github.io");
 
+  const title = "Carl Shi — AI Product & Technical Product";
+  const description = "Jiahao (Carl) Shi’s portfolio. Explore an AI PC builder, a publishing plan adopted by Build Hope and an independent 3D dental design prototype.";
+
   return {
     metadataBase,
     // Experimental routes remain available locally without becoming search
     // landing pages. The three public entry points opt in explicitly.
     robots: { index: false, follow: false },
-    title: "Carl Shi — Technical Product, Technical Program & AI Product",
-    description: "Carl Shi connects technical execution, product thinking, and implementation planning through AI and user-centered projects.",
+    title,
+    description,
     openGraph: {
-      title: "Carl Shi — Technical Product & AI Product",
-      description: "Technical product, program planning, and AI-assisted product work.",
+      title,
+      description,
       type: "website",
       images: [{ url: "/og-ai-pm.png", width: 1200, height: 630, alt: "Carl Shi — AI products, clear decisions" }],
     },
     twitter: {
       card: "summary_large_image",
-      title: "Carl Shi — Technical Product & AI Product",
-      description: "Technical product, program planning, and AI-assisted product work.",
+      title,
+      description,
       images: ["/og-ai-pm.png"],
     },
   };

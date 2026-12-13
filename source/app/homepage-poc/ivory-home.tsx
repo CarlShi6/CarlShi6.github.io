@@ -6,6 +6,7 @@ import { useId, useState, type CSSProperties, type PointerEvent, type FocusEvent
 import styles from "./ivory-home.module.css";
 import transitionStyles from "./homepage-rc2/light-transition.module.css";
 import { SkillObject, skillObjects } from "./skill-objects";
+import { HomeIntroduction } from "./homepage-light-formation/home-introduction";
 import { caseStudyHref } from './projects/case-study-routes';
 
 const layerRoot = "/media/ivory-cosmos/tree-growth";
@@ -90,14 +91,16 @@ function GrowthArtwork({ transitionLayers = false, growthLayers, primaryProjects
   </>;
 }
 
-export function PortfolioIdentity({ dark = false }: { dark?: boolean }) {
+export function PortfolioIdentity({ dark = false, portfolio = false }: { dark?: boolean; portfolio?: boolean }) {
   return <div className={`${styles.hero}${dark ? ` ${styles.darkHero}` : ""}`} data-light-identity={!dark ? "" : undefined}>
     <span className={styles.eyebrow}>Design × Business × Technology</span>
-    <h1 className={styles.name} aria-label="Carl Shi — Technical Product, Technical Program, and AI Product">Carl Shi</h1>
-    <p>I build at the intersection of AI, product, design, and technology. Currently exploring Product, Technical PM, and AI Product opportunities.</p>
-    <div className={styles.identityActions}>
-      <Link className={styles.resume} href="/carl-shi-resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</Link>
-    </div>
+    <h1 className={styles.name} aria-label="Carl Shi — AI Product and Technical Product">Carl Shi</h1>
+    {portfolio ? <HomeIntroduction /> : <>
+      <p>I build at the intersection of AI, product, design, and technology. Currently exploring Product, Technical PM, and AI Product opportunities.</p>
+      <div className={styles.identityActions}>
+        <Link className={styles.resume} href="/carl-shi-resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</Link>
+      </div>
+    </>}
   </div>;
 }
 

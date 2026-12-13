@@ -1,7 +1,7 @@
 /** Stable public URLs. Keep slugs aligned with the explicit static page entries. */
 export const caseStudySlugs = [
-  'build-hope-content-operations', 'ai-pc-build-advisor', 'dog-behavior-camera',
-  'ai-travel-assistant', 'interactive-music-installation', 'denture-preview',
+  'ai-pc-build-advisor', 'build-hope-content-operations', 'denture-preview',
+  'dog-behavior-camera', 'ai-travel-assistant', 'interactive-music-installation',
 ] as const;
 export type CaseStudySlug = typeof caseStudySlugs[number];
 export const caseStudyHref = (slug: string) => `/homepage-poc/projects/case-studies/${slug}/`;
@@ -59,7 +59,7 @@ export const caseSections: Record<CaseStudySlug, readonly CaseSection[]> = {
     { id: 'interactive-music-installation-outcome', label: 'Outcome' },
   ],
   'denture-preview': [
-    { id: 'denture-preview', label: 'Overview & demo' },
+    { id: 'denture-preview', label: 'Overview' },
     { id: 'denture-opportunity', label: 'Review decision' },
     { id: 'denture-stippling', label: 'Focused tool' },
     { id: 'denture-before', label: 'Comparison' },

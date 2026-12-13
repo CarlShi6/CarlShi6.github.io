@@ -33,9 +33,9 @@ test("server-renders the accessible Light homepage without a hidden Dark runtime
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>Carl Shi — Technical Product, Technical Program &amp; AI Product<\/title>/i);
+  assert.match(html, /<title>Carl Shi — AI Product &amp; Technical Product<\/title>/i);
   assert.match(html, /Ivory Cosmos portfolio/i);
-  assert.match(html, /Carl Shi — Technical Product, Technical Program, and AI Product/i);
+  assert.match(html, /Carl Shi — AI Product and Technical Product/i);
   assert.match(html, /href="\/homepage-poc\/projects#projects"/);
   assert.match(html, /href="\/homepage-poc\/projects#skills"/);
   assert.match(html, /data-home-light="formation-v24"/);
@@ -46,8 +46,8 @@ test("server-renders the accessible Light homepage without a hidden Dark runtime
   assert.doesNotMatch(html, /Formation · Motion controls/);
   assert.doesNotMatch(html, /href="\/homepage-poc\/projects#education"/);
   assert.match(html, />Carl Shi<\/h1>/);
-  assert.match(html, /I build at the intersection of AI, product, design, and technology/);
-  assert.match(html, /Currently exploring Product, Technical PM, and AI Product opportunities/);
+  assert.match(html, /I’m a USC master’s student with a background in computer science\. I design, build, and test digital products\./);
+  assert.match(html, /View projects/);
   assert.match(html, /href="\/homepage-poc\/projects#about"/);
   assert.doesNotMatch(html, /mailto:|carlshi617@gmail\.com/);
   assert.doesNotMatch(html, /New York University|M\.S\. IDBT/);
@@ -59,21 +59,25 @@ test("server-renders the accessible Light homepage without a hidden Dark runtime
   assert.doesNotMatch(html, /codex-preview|react-loading-skeleton|Your site is taking shape/i);
 });
 
-test("server-renders Denture Preview with synthetic evidence and accessible, opt-in playback", async () => {
+test("server-renders the original Denture workflow and a separate optional synthetic illustration", async () => {
   const [indexResponse, caseResponse] = await Promise.all([render('/homepage-poc/projects/'), render('/homepage-poc/projects/case-studies/denture-preview/')]);
   const index = await indexResponse.text();
   const cases = await caseResponse.text();
   assert.match(index, /href="\/homepage-poc\/projects\/case-studies\/denture-preview\/"/);
-  assert.match(index, /Six systems\. One product practice\./);
+  assert.match(index, /Six case studies/);
   const chapter = cases.split('id="denture-preview"')[1]?.split('<footer')[0] ?? '';
-  assert.match(chapter, /current adopted draft/);
-  assert.match(chapter, /Clinical suitability and printed texture remain open questions/);
-  assert.match(chapter, /Original synthetic 3D model/);
+  const replay = chapter.match(/<details\b[^>]*>[\s\S]*?<video\b[\s\S]*?<\/details>/i)?.[0] ?? "";
+  const story = chapter.replace(replay, "");
+  assert.match(story, /Before · Current draft/);
+  assert.match(story, /After · Candidate/);
+  for (const observed of [/0\.028/, /119/, /Area 1/i, /Withdraw/i]) assert.match(story, observed);
+  assert.doesNotMatch(story, /\bSmooth\b|0\.016|denture-preview-poster\.jpg/i);
+  assert.match(replay, /synthetic/i);
+  assert.doesNotMatch(story, /<video\b/i);
   assert.match(chapter, /<video[^>]*controls=""[^>]*playsInline=""[^>]*preload="none"/i);
   assert.doesNotMatch(chapter, /<video[^>]*(?:autoplay|loop)/i);
   assert.match(chapter, /kind="captions"[^>]*src="\/media\/denture-preview\/denture-preview.en.vtt"/);
   assert.match(chapter, /src="\/media\/denture-preview\/denture-preview.mp4" type="video\/mp4"/);
-  assert.match(chapter, /Withdraw|Withdrawing/);
 });
 
 test("server-renders the final project index and case-study routes", async () => {
@@ -96,18 +100,33 @@ test("server-renders the final project index and case-study routes", async () =>
   assert.match(projectsHtml, /Luggage Helper/);
   assert.match(projectsHtml, /Music Pulse/);
   assert.match(projectsHtml, /<h2>skills<\/h2>/);
-  assert.match(projectsHtml, /Methods and tools I have used to shape products, build software, and test prototypes\./);
+  assert.match(projectsHtml, /Explore the product decisions/);
   assert.doesNotMatch(projectsHtml, /<h3>Skills, organized by practice\.<\/h3>/);
   assert.match(projectsHtml, /USC Iovine and Young Academy/);
-  assert.match(projectsHtml, /M\.S\. Integrated Design, Business and Technology/);
+  assert.match(projectsHtml, /M\.S\. in Integrated Design, Business and Technology/);
   assert.match(projectsHtml, /New York University/);
-  assert.match(projectsHtml, /B\.S\. Computer Science/);
-  assert.match(projectsHtml, /Technical/);
-  assert.match(projectsHtml, /AI &amp; Data/);
+  assert.match(projectsHtml, /B\.S\. in Computer Science, minor in Integrated Media Design/);
+  assert.match(projectsHtml, /Product Strategy/);
+  assert.match(projectsHtml, /AI Product/);
   assert.doesNotMatch(projectsHtml, /ONNX|Full-stack builder/i);
-  assert.match(projectsHtml, /Design &amp; Research/);
+  assert.match(projectsHtml, /Interaction Design/);
   assert.match(projectsHtml, /data-skills-overview/);
-  assert.match(projectsHtml, /Prior exposure: PyTorch, TensorFlow/);
+  assert.match(projectsHtml, /Engineering &amp; Testing/);
+  assert.match(projectsHtml, /Xfanatical/);
+  assert.match(projectsHtml, /8 reviewed pull requests/);
+  assert.ok(projectsHtml.indexOf('id="applyspace"') < projectsHtml.indexOf('id="project-map-title"'));
+  assert.match(projectsHtml, /aria-label="Contact Carl Shi"/);
+  assert.match(projectsHtml, /<script>[^<]+stopImmediatePropagation/);
+  for (const [slug, section] of [
+    ["build-hope-content-operations", "build-hope-roadmap"],
+    ["ai-pc-build-advisor", "aipc-opportunity"],
+    ["denture-preview", "denture-before"],
+    ["dog-behavior-camera", "dog-behavior-camera-evidence"],
+  ]) {
+    assert.ok(projectsHtml.includes(`href="${caseStudyHref(slug)}#${section}"`));
+    const target = await (await render(caseStudyHref(slug))).text();
+    assert.ok(target.includes(`id="${section}"`));
+  }
   assert.doesNotMatch(projectsHtml, /Drag horizontally or use the arrow keys to scroll/);
   assert.doesNotMatch(projectsHtml, /See project/i);
   assert.match(projectsHtml, /href="\/"/);
@@ -130,16 +149,20 @@ test("server-renders the final project index and case-study routes", async () =>
   assert.match(aiPcChapter, /One real photo/);
   assert.match(aiPcChapter, /not a general accuracy benchmark/);
   assert.match(aiPcChapter, /Earlier prototype · June–August 2026/);
-  assert.match(aiPcChapter, /not validation of the new photo-to-build flow/);
+  assert.match(aiPcChapter, /Two of three early testers/);
+  assert.match(aiPcChapter, /Try the white showcase sample/);
+  assert.match(aiPcChapter, /Does the shopping list follow each swap/);
+  assert.match(aiPcChapter, /first 3D part appeared in 2\.5 seconds/);
   assert.match(casesHtml, /id="dog-behavior-camera"/);
   assert.match(casesHtml, /id="ai-travel-assistant"/);
   assert.match(casesHtml, /id="interactive-music-installation"/);
   assert.match(casesHtml, /Live preview · Early access/);
-  assert.match(casesHtml, /8 platforms evaluated as a team/);
+  assert.match(casesHtml, /8 platforms/);
   assert.match(casesHtml, /Metricool/);
   assert.match(casesHtml, /Content assets/);
-  assert.match(casesHtml, /Client feedback/);
-  assert.match(casesHtml, /No verified quote or adoption record/);
+  assert.match(casesHtml, /Client walkthrough/);
+  assert.match(casesHtml, /Build Hope put the plan into practice/);
+  assert.doesNotMatch(casesHtml, /No verified quote or adoption record/);
   assert.match(casesHtml, /href="\/"/);
 });
 
@@ -190,6 +213,15 @@ test('each case has one independent semantic article without mounting other proj
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, `${slug}: one page title`);
     assert.match(html, /data-editorial-motion/);
     assert.match(html, /case-reading-section/);
+    assert.match(html, /href="mailto:carlshi617@gmail\.com"/);
+    assert.match(html, /href="\/carl-shi-resume\.pdf"/);
+    assert.match(html, /linkedin\.com\/in\/carl-shi-0a3843254/);
+    assert.equal([...html.matchAll(/Next · /g)].length, 1, slug);
+    const switcher = html.match(/<nav\b[^>]*aria-label="Switch project"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
+    assert.ok(switcher, `${slug}: has project navigation before hydration`);
+    const links = [...switcher.matchAll(/<a\b[^>]*>/g)].map(match => match[0]);
+    assert.deepEqual(links.map(link => link.match(/href="([^"]+)"/)?.[1]), caseStudySlugs.map(caseStudyHref));
+    assert.deepEqual(links.filter(link => link.includes('aria-current="page"')).map(link => link.match(/href="([^"]+)"/)?.[1]), [caseStudyHref(slug)]);
     for (const other of caseStudySlugs.filter(value => value !== slug)) {
       assert.ok(!html.includes(`id="${other}"`), `${slug} mounts ${other}`);
     }

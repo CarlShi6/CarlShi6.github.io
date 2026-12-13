@@ -21,9 +21,12 @@ export function ReferenceScanner({sceneRef}:{sceneRef:RefObject<HTMLElement|null
  const visible=Boolean(item&&['revealed','selected'].includes(scan.phase));
  const collection=project?projectPlanets:skillSpacecraft;
  const heading=project?'Selected projects':'Skills & capabilities';
- const entryText=collection.map(entry=>[entry.title,entry.summary,...(project?[]:[entry.detail])]);
- const total=heading.length+entryText.flat().join('').length;
- const typed=(text:string,offset:number)=><TypedText text={text} offset={offset} step={Math.min(.014,2.4/total)} animate={fine&&!reduced}/>;
+ const action=project?'View case study':'See example';
+ // Titles resolve together. The short descriptions follow in reading order.
+ const copyStart=Math.max(heading.length,...collection.map(entry=>entry.title.length));
+ const copyLengths=collection.map(entry=>entry.summary.length+(project?0:entry.detail.length));
+ const total=copyStart+copyLengths.reduce((sum,length)=>sum+length,0);
+ const typed=(text:string,offset:number)=><TypedText text={text} offset={offset} step={Math.min(.014,1.8/total)} animate={fine&&!reduced}/>;
  const clear=useCallback(()=>{if(timer.current)clearTimeout(timer.current);timer.current=null;},[]);
  const leave=useCallback(()=>{clear();if(touch.current)return;timer.current=setTimeout(()=>{
   // Native target events and React's delegated enter event can arrive in different
@@ -79,10 +82,21 @@ export function ReferenceScanner({sceneRef}:{sceneRef:RefObject<HTMLElement|null
  return <>
   <div className={styles.veil} data-visible={visible} aria-hidden="true"/>
   {visible&&item&&<aside ref={panel} id="reference-scanner-preview" className={styles.preview} data-preview-kind={project?'projects':'skills'} aria-label={project?'Projects preview':'Skills preview'} data-scan-boundary onPointerEnter={e=>{if(e.pointerType==='mouse')keyboard.current=false;clear();}} onPointerLeave={leave} onFocusCapture={e=>{keyboard.current=e.target.matches(':focus-visible');clear();}} onBlurCapture={e=>{if(!e.currentTarget.contains(e.relatedTarget))leave();}}>
-   <h2 className={styles.heading}>{typed(heading,0)}</h2>
-   <div className={styles.collection}>{collection.map((entry,i)=>{const start=heading.length+entryText.slice(0,i).flat().join('').length;return <article className={styles.entry} key={entry.id}>
+   <div className={styles.panelHeader}>
+    <h2 className={styles.heading}>{typed(heading,0)}</h2>
+    <button type="button" className={styles.close} onClick={()=>dismiss(true)} aria-label="Close preview">×</button>
+   </div>
+   <div className={styles.collection}>{collection.map((entry,i)=>{const start=copyStart+copyLengths.slice(0,i).reduce((sum,length)=>sum+length,0);return <article className={styles.entry} key={entry.id}>
     <Image src={project?entry.image!:`/homepage-poc/webgl-v4/skill-${i+1}.webp`} alt={project?`${entry.title} — original project artifact`:''} width={400} height={250} loading="eager" unoptimized className={project?styles.projectArt:styles.skillArt}/>
-    <div className={styles.copy}><h3>{typed(entry.title,start)}</h3><p className={styles.summary}>{typed(entry.summary,start+entry.title.length)}</p>{!project&&<p className={styles.detail}>{typed(entry.detail,start+entry.title.length+entry.summary.length)}</p>}<div className={styles.actions}><Link href={entry.href} className={styles.cta} aria-label={`Look closer: ${entry.title}`}>Look Closer.</Link>{entry.id==='ai-pc-build-advisor'&&<AiPcLiveLink compact/>}</div></div>
+    <div className={styles.copy}>
+     <h3>{typed(entry.title,0)}</h3>
+     <p className={styles.summary}>{typed(entry.summary,start)}</p>
+     {!project&&<p className={styles.detail}>{typed(entry.detail,start+entry.summary.length)}</p>}
+     <div className={styles.actions}>
+      <Link href={entry.href} prefetch={false} className={styles.cta} aria-label={`${action}: ${entry.title}`}>{action}</Link>
+      {entry.id==='ai-pc-build-advisor'&&<AiPcLiveLink compact/>}
+     </div>
+    </div>
    </article>;})}</div>
   </aside>}
  </>;

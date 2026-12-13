@@ -53,13 +53,31 @@
   font-size: calc(var(--editorial-caption) / var(--object-scale, 1)); line-height: 1.35;
   margin: 0 0 4px; color: #586052;
 }
-.paper[data-editorial-project=true] .tagReading > a {
-  flex-shrink: 0; margin: 0; align-self: flex-start;
-  font-size: calc(15px / var(--object-scale, 1));
+.paper .close {
+  position: absolute; top: 20px; right: 27px;
+  width: calc(44px / var(--object-scale, 1)); aspect-ratio: 1;
+  background: transparent; border: 0; padding: 0; color: #263e3e; cursor: pointer;
+  font: calc(26px / var(--object-scale, 1))/1 Georgia, serif;
+}
+.paper[data-selected=true][data-pen-preview=true] .tagTitle {
+  max-width: none;
 }
 @media(max-width:700px) {
-  .projectFacts { gap: 10px 12px; }
-  .projectImage { aspect-ratio: 5 / 2; }
+  .paper[data-editorial-project=true][data-selected=true] .tagTitle {
+    font-size: calc(23px / var(--object-scale, 1));
+  }
+  .projectFacts { grid-template-columns: 1fr; gap: 8px; }
+  .projectFacts > div:nth-child(2) { display: flex; gap: 8px; align-items: baseline; }
+  /* Keep the problem and Carl’s contribution next to the image on small tags. */
+  .projectFacts > div:last-child { display: none; }
+  .readingFlow { display: flex; flex-direction: column; gap: 14px; }
+  .projectImage {
+    flex: 1 1 auto;
+    min-height: calc(100px / var(--object-scale, 1));
+    max-height: calc(184px / var(--object-scale, 1));
+    margin-bottom: 0;
+  }
+  .projectFacts { flex: none; }
 }
 
 .tagActions { display: flex; flex-wrap: wrap; align-items: center; gap: 0 16px; flex-shrink: 0; }

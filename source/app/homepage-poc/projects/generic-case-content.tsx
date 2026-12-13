@@ -1,23 +1,43 @@
 import Image from 'next/image';
-import Link from 'next/link';
 import type {ProjectCase} from './case-study-data';
 import styles from './project-case-studies.module.css';
-export function GenericCaseContent({project,next}:{project:ProjectCase;next:{href:string;label:string}}){
- const isLuggageCase=project.slug==='ai-travel-assistant',executionImages=project.images;
+const headings = {
+  'dog-behavior-camera': {
+    problem: 'When should the camera move the arm?',
+    system: 'From camera frames to servo movement',
+    evidence: 'What I saw during testing',
+    outcome: 'A camera and servo tested together',
+  },
+  'ai-travel-assistant': {
+    problem: 'Know the allowance before deciding what to pack.',
+    system: 'Check each item against the trip',
+    evidence: 'The original prototype, from trip setup to phone testing.',
+    outcome: 'What I tested on a phone',
+  },
+  'interactive-music-installation': {
+    problem: 'What would make someone stop and play?',
+    system: 'How movement would shape the display',
+    evidence: 'The installation from a visitor’s perspective',
+    outcome: 'A concept for a Brooklyn park',
+  },
+};
+
+type GenericProject = Extract<ProjectCase, {slug: keyof typeof headings}>;
+export function GenericCaseContent({project}:{project:GenericProject}){
+ const heading= headings[project.slug];
  return <>
           <section className={styles.problemSection} aria-labelledby={`${project.slug}-problem`}>
             <span>01 · Problem</span>
-            <h3 id={`${project.slug}-problem`}>{isLuggageCase ? "Know the allowance before deciding what to pack." : "What the product needs to make clear."}</h3>
+            <h3 id={`${project.slug}-problem`}>{heading.problem}</h3>
             <div className={styles.problemCopy}>
               <p>{project.problem}</p>
-
             </div>
           </section>
 
           <section className={styles.systemSection} aria-labelledby={`${project.slug}-system`}>
             <header>
               <span>02 · Project system</span>
-              <h3 id={`${project.slug}-system`}>The logic inside this project.</h3>
+              <h3 id={`${project.slug}-system`}>{heading.system}</h3>
             </header>
             <ol>
               {project.system.map(([title, description], index) => (
@@ -34,10 +54,10 @@ export function GenericCaseContent({project,next}:{project:ProjectCase;next:{hre
           <section className={styles.evidenceSection} aria-labelledby={`${project.slug}-evidence`}>
             <header>
               <span>03 · Evidence</span>
-              <h3 id={`${project.slug}-evidence`}>{isLuggageCase ? "The original prototype, from trip setup to phone testing." : "The system made visible."}</h3>
+              <h3 id={`${project.slug}-evidence`}>{heading.evidence}</h3>
             </header>
             <div className={styles.storySequence}>
-              {executionImages.map(([src, alt, caption], index) => (
+              {project.images.map(([src, alt, caption], index) => (
                 <figure data-reverse={index % 2 === 1} key={src}>
                   <div className={styles.storyMedia}><Image src={src} alt={alt} fill style={{ objectFit: "contain" }} sizes="(max-width: 760px) 90vw, (max-width: 1028px) 45vw, 458px" unoptimized /></div>
                   <figcaption>
@@ -52,10 +72,8 @@ export function GenericCaseContent({project,next}:{project:ProjectCase;next:{hre
 
           <section className={styles.outcomeSection} aria-labelledby={`${project.slug}-outcome`}>
             <span>04 · Outcome</span>
-            <h3 id={`${project.slug}-outcome`}>{project.outcome}</h3>
-            <Link href={next.href}>
-              Next · {next.label} <i aria-hidden="true">→</i>
-            </Link>
+            <h3 id={`${project.slug}-outcome`}>{heading.outcome}</h3>
+            <p>{project.outcome}</p>
           </section>
 
  </>;

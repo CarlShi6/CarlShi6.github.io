@@ -14,9 +14,9 @@ export type AccordionGalleryItem = {
   category: string;
   description: string;
   image: string;
+  thumbnail?: string;
   href: string;
   alt?: string;
-  compactMedia?: boolean;
 };
 
 type AccordionGalleryProps = {
@@ -31,9 +31,9 @@ const EXPANDED_SHARE = 0.36;
 // The travel crop holds the complete left-hand phone; the dog crop follows the subject.
 const focalPoints: Record<string, string> = {
   "/media/ai-pc-build-advisor/working-build-needs.png": "20% 48%",
-  "/media/ai-pc-build-advisor/v3/studio-overview.jpg": "46% 50%",
-  "/media/dog-behavior-camera/case-study/detection-moving-frame.png": "76% 50%",
-  "/media/luggage-helper/app-showcase-flow.png": "0% 50%",
+  "/media/ai-pc-build-advisor/v3/studio-overview.jpg": "50% 50%",
+  "/media/previews/dog-camera.webp": "70% 50%",
+  "/media/previews/luggage.webp": "0% 50%",
 };
 
 export function AccordionGallery({ items, defaultIndex = 0, typographyMotion = false }: AccordionGalleryProps) {
@@ -89,7 +89,7 @@ export function AccordionGallery({ items, defaultIndex = 0, typographyMotion = f
         element,
         {
           xPercent: index === activeIndex ? 0 : distance * 0.75,
-          scale: index === activeIndex ? 1.01 : 1.035,
+          scale: index === activeIndex ? 1 : 1.035,
         },
         0,
       );
@@ -113,6 +113,7 @@ export function AccordionGallery({ items, defaultIndex = 0, typographyMotion = f
     <div className={styles.gallery} role="group" aria-label="Selected project case studies">
       {items.map((item, index) => {
         const isActive = index === activeIndex;
+        const [category, ...context] = item.category.split(" · ");
 
         return (
           <Link
@@ -122,8 +123,10 @@ export function AccordionGallery({ items, defaultIndex = 0, typographyMotion = f
             }}
             className={styles.panel}
             href={item.href}
-            aria-expanded={isMobile || isActive}
+            prefetch={false}
+            aria-expanded={isMobile ? undefined : isActive}
             data-active={isActive}
+            data-featured={index === defaultIndex || undefined}
             data-cursor-hint="Dive in"
             onMouseEnter={() => {
               if (!isMobile) setActiveIndex(index);
@@ -133,42 +136,46 @@ export function AccordionGallery({ items, defaultIndex = 0, typographyMotion = f
             }}
             onKeyDown={(event) => handleKeyDown(event, index)}
             onClick={(event) => {
-              if (!isMobile && !isActive) {
+              if (!isMobile && !isActive && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
                 event.preventDefault();
                 setActiveIndex(index);
               }
             }}
           >
             <div className={styles.mediaWindow} data-project-media>
-            <div
-              ref={(node) => {
-                mediaRefs.current[index] = node;
-              }}
-              className={styles.media}
-              data-compact={item.compactMedia || undefined}
-              style={{ "--project-focus": focalPoints[item.image] ?? "50% 50%" } as CSSProperties}
-            >
-              <Image
-                src={item.image}
-                alt={item.alt ?? `${item.title} project preview`}
-                fill
-                style={{ objectFit: isMobile || isActive || item.compactMedia ? "contain" : "cover" }}
-                sizes="(max-width: 980px) 100vw, (max-width: 1200px) 48vw, 600px"
-                unoptimized
-              />
-            </div>
+              <div
+                ref={(node) => {
+                  mediaRefs.current[index] = node;
+                }}
+                className={styles.media}
+                style={{ "--project-focus": focalPoints[item.image] ?? "50% 50%" } as CSSProperties}
+              >
+                <picture>
+                  {item.thumbnail && index !== defaultIndex && (
+                    <source media="(max-width: 980px)" srcSet={item.thumbnail} />
+                  )}
+                  <Image src={item.image} alt={item.alt ?? ""} fill unoptimized
+                    style={{ objectFit: "var(--project-fit, cover)" as CSSProperties["objectFit"] }}
+                    loading={index === defaultIndex ? "eager" : "lazy"}
+                    fetchPriority={index === defaultIndex ? "high" : "auto"} />
+                </picture>
+              </div>
             </div>
 
             <div className={styles.caption} data-project-caption>
-              <h4>{typographyMotion ? <EditorialMotion text={item.title} active={isMobile || isActive} /> : item.title}</h4>
+              <h4>{typographyMotion ? <EditorialMotion text={item.title} active={isMobile ? index === defaultIndex : isActive} /> : item.title}</h4>
               <div className={styles.details} aria-hidden={!isMobile && !isActive}>
-                <small>{item.category}</small>
+                <small>
+                  {category}
+                  {context.length > 0 && <span className={styles.context}> · {context.join(" · ")}</span>}
+                </small>
                 <p>{item.description}</p>
                 <span className={styles.cta}>
                   View Case Study <span aria-hidden="true">→</span>
                 </span>
               </div>
             </div>
+            <span className={styles.directoryArrow} aria-hidden="true">→</span>
           </Link>
         );
       })}

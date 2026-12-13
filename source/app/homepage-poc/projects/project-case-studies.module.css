@@ -107,10 +107,8 @@
 
 .outcomeSection { margin-top: 64px; padding-top: 28px; border-top: 1px solid var(--line); }
 .outcomeSection h3 { max-width: 800px; margin: 18px 0 28px; font-size: 20px; font-weight: 450; line-height: 1.6; letter-spacing: -0.015em; }
-.outcomeSection a { display: inline-flex; gap: 14px; align-items: center; color: rgba(var(--copy-rgb), 0.7); font: 500 8px/1 var(--font-geist-mono), monospace; letter-spacing: 0.1em; text-transform: uppercase; }
-.outcomeSection a i { font-style: normal; transition: transform 220ms ease; }
-.outcomeSection a:hover { color: var(--text); }
-.outcomeSection a:hover i { transform: translateX(5px); }
+.outcomeSection p { max-width: 68ch; color: rgba(var(--copy-rgb), .84); font-size: var(--editorial-body); line-height: var(--editorial-leading); }
+
 
 .operationsCase { margin-top: 64px; }
 .operationsNarrative { display: grid; grid-template-columns: minmax(110px, 0.72fr) minmax(250px, 1.45fr) minmax(300px, 2.2fr); gap: clamp(24px, 3vw, 42px); padding: clamp(42px, 5vw, 72px) 0; border-top: 1px solid var(--line); }
@@ -143,8 +141,12 @@
 .operationsNarrative > a:hover { color: var(--text); }
 .operationsNarrative > a:hover i { transform: translateX(5px); }
 
-.caseFooter { display: flex; min-height: 190px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); }
-.caseFooter a { color: rgba(var(--copy-rgb), 0.65); font-size: 11px; }
+.caseFooter { padding: 18px 0 32px; border-top: 1px solid var(--line); }
+.caseFooter nav { display: flex; flex-wrap: wrap; gap: 0 22px; justify-content: space-between; }
+.caseFooter .contactLinks { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); justify-content: flex-start; }
+.caseFooter a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: rgba(var(--copy-rgb), .84); font-size: 15px; }
+.caseFooter a:hover, .caseFooter a:focus-visible { text-decoration: underline; text-underline-offset: 4px; }
+.caseFooter a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 .caseFooter a:hover { color: var(--text); }
 
 /* Keep the original low-resolution Music Pulse renders at a comfortable scale. */
@@ -224,12 +226,12 @@
   .gapGrid, .operatingFlow, .roadmapGrid, .operationsImagePair { grid-template-columns: 1fr; }
   .gapGrid article, .operatingFlow article, .roadmapGrid article { min-height: 0; }
   .operationsFigure, .operationsImagePair figure { aspect-ratio: 4 / 3; }
-  .caseFooter { flex-direction: column; gap: 22px; justify-content: center; text-align: center; }
+  .caseFooter nav, .caseFooter .contactLinks { justify-content: center; gap: 0 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .casesPage { scroll-behavior: auto; }
-  .projectNavLinks a::after, .outcomeSection a i, .indexLink { transition: none; }
+  .projectNavLinks a::after, .indexLink { transition: none; }
 }
 /* Case-study surfaces follow the same Ivory Cosmos preference. */
 :global(html[data-portfolio-theme="light"]) .casesPage {
@@ -388,10 +390,6 @@
 /* Build Hope interactive explainers: content-driven, no autoplay. */
 .caseChapter[data-build-hope=true] { padding-top:clamp(70px,9vw,120px); }
 .caseChapter[data-build-hope=true] .caseOpening { margin-bottom:48px; }
-.hopeContribution { max-width:780px; margin-top:28px; padding:20px 0 0; border-top:1px solid var(--line); }
-.hopeContribution>span { color:var(--text); font:12px/1.6 var(--font-geist-mono),monospace; }
-.hopeContribution>p { margin:12px 0 0; font-size:15px; line-height:1.7; }
-.hopeContribution small { display:block; margin-top:12px; color:var(--rail-muted); font-size:12px; line-height:1.7; }
 .hopeProblemFlow { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border:1px solid var(--line); background:var(--raised); }
 .hopeProblemFlow article { padding:24px; }
 .hopeProblemFlow article+article { border-left:1px solid var(--line); }
@@ -416,6 +414,30 @@
 .hopePlatformMatrix thead th[data-recommended=true] { color:var(--bg); background:var(--text); }
 .hopePlatformMatrix td[data-state=yes] { color:var(--text); font-size:20px; }
 .hopePlatformMatrix td[data-state=no] { color:var(--rail-muted); font-size:18px; }
+@media (max-width: 1060px) {
+  .hopePlatformMatrix th, .hopePlatformMatrix td { padding: 14px 6px; }
+}
+@media (max-width: 640px) {
+  .hopePlatformMatrix table, .hopePlatformMatrix caption,
+  .hopePlatformMatrix thead, .hopePlatformMatrix tbody { display: block; width: 100%; }
+  .hopePlatformMatrix table { border: 0; }
+  .hopePlatformMatrix caption { font-family: inherit; font-size: 13px; line-height: 1.5; padding-bottom: 12px; }
+  .hopePlatformMatrix tr {
+    display: grid;
+    grid-template-columns: 1fr 1.18fr .8fr 1.1fr;
+    border-bottom: 1px solid var(--line);
+  }
+  .hopePlatformMatrix tr > :is(th, td) { border: 0; padding: 5px 0; width: auto; }
+  .hopePlatformMatrix thead th:not(:first-child) { padding-block: 10px; font-weight: 550; }
+  .hopePlatformMatrix thead th:first-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .hopePlatformMatrix tbody th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 12px 0 0;
+    line-height: 1.45;
+  }
+  .hopePlatformMatrix tbody td { align-self: center; }
+}
 .hopeContributionGrid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); border:1px solid var(--line); background:var(--raised); }
 .hopeContributionGrid article { padding:24px; border-bottom:1px solid var(--line); }
 .hopeContributionGrid article:nth-child(even) { border-left:1px solid var(--line); }
@@ -429,14 +451,6 @@
 @media(max-width:760px) {
   .hopeProblemFlow { grid-template-columns:1fr; }
   .hopeProblemFlow article+article { border-left:0; border-top:1px solid var(--line); }
-  .hopeDecisionTable table,.hopeDecisionTable tbody,.hopeDecisionTable tbody tr,.hopeDecisionTable tbody th,.hopeDecisionTable tbody td { display:block; width:100%; }
-  .hopeDecisionTable thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
-  .hopeDecisionTable caption { display:block; }
-  .hopeDecisionTable tbody tr { padding:18px 0; border-bottom:1px solid var(--line); }
-  .hopeDecisionTable tbody th,.hopeDecisionTable tbody td { padding:8px 0; border:0; font-size:14px; }
-  .hopeDecisionTable tbody th { font-size:18px; }
-  .hopeDecisionTable td[data-label]::before { content:attr(data-label); display:block; margin-bottom:5px; color:var(--rail-muted); font:11px/1.6 var(--font-geist-mono),monospace; }
-  .hopePlatformMatrix th,.hopePlatformMatrix td { text-align:left; border-right:0; }
   .hopeContributionGrid { grid-template-columns:1fr; }
   .hopeContributionGrid article,.hopeContributionGrid article:nth-child(even),.hopeContributionGrid article:nth-last-child(-n+2) { border-left:0; border-bottom:1px solid var(--line); }
   .hopeContributionGrid article:last-child { border-bottom:0; }
@@ -595,7 +609,7 @@
   .hopeOperationsIntro b { animation:none; }
   .hopeStageControls button,.hopeOperationsRail button,.hopeOperationsRail button i,.hopeGanttRow,.hopeGanttBar,.hopeGanttCursor { transition:none; }
 }
-/* A reading map, rather than separate-page tabs. */
+/* In-page chapter navigation. */
 .readingContext { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:flex; color:var(--rail-muted); font-size:13px; }
 .readingRail { position:fixed; z-index:30; left:24px; top:50%; transform:translateY(-50%); width:176px; max-height:calc(100svh - 120px); overflow-y:auto; padding:14px 4px; }
 .railEyebrow { margin:0 0 16px; color:var(--rail-muted); font:500 12px/1.4 var(--font-geist-mono),monospace; }
@@ -619,18 +633,7 @@
 }
 @media(max-width:1099px) {
   .readingRail { display:none; }
-  .casesPage { padding-top:102px; }
-  .caseChapter { scroll-margin-top:110px; }
-  .mobileReadingNav { position:fixed; z-index:35; top:58px; left:0; right:0; display:flex; align-items:center; gap:12px; min-height:44px; padding:4px 24px; border-bottom:1px solid var(--line); background:var(--bg); color:var(--rail-muted); }
-  .mobileReadingNav label,.mobileReadingNav>span { font-size:12px; white-space:nowrap; }
-  .mobileReadingNav select { flex:1; min-width:0; max-width:280px; min-height:34px; border:1px solid var(--bright-line); border-radius:4px; padding:4px 8px; background:var(--raised); color:var(--text); font:inherit; font-size:14px; }
-  .mobileReadingNav select:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
-  .mobileReadingNav>span { margin-left:auto; font-variant-numeric:tabular-nums; }
-}
-@media(max-width:760px) {
-  .readingContext { display:flex; }
-  .casesPage { padding-top:98px; }
-  .mobileReadingNav { top:54px; padding-inline:17px; gap:8px; }
+  .indexLink { min-height:44px; }
 }
 @media(max-width:480px) {
   .caseNav { grid-template-columns:auto 1fr auto; gap:6px; padding-inline:12px; }
@@ -677,11 +680,22 @@
   font-size: clamp(16px, 1.3vw, 18px);
   line-height: var(--editorial-leading);
 }
-.hopeContribution { margin-top: 20px; padding-top: 16px; }
-.hopeContribution > span { font-family: inherit; font-size: var(--editorial-caption); }
-.hopeContribution > p { margin-top: 8px; font-size: var(--editorial-body); }
-.hopeContribution > p { max-width: var(--editorial-measure); color: var(--rail-muted); line-height: var(--editorial-leading); }
-.hopeContribution small { margin-top: 8px; font-size: var(--editorial-caption); line-height: 1.5; }
+.evidenceJump {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.4;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.caseTitleBlock > .evidenceJump { margin-top: 6px; }
+.evidenceJump:hover { text-decoration-thickness: 2px; }
+.evidenceJump:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.caseOpening:has(.caseTitleBlock > .evidenceJump) { margin-bottom: 14px; }
+.caseChapter[data-build-hope=true] .caseOpening:has(.evidenceJump) { margin-bottom: 14px; }
 .caseFacts dt { font-family: inherit; font-size: var(--editorial-overline); line-height: 1.5; letter-spacing: .025em; color: var(--rail-muted); text-transform: none; }
 .caseFacts dd { font-size: var(--editorial-body); line-height: var(--editorial-leading); }
 .caseLead { align-items: start; }
@@ -693,6 +707,30 @@
 .caseFacts { grid-template-rows: none; }
 .caseFacts div { padding: 16px 20px; }
 .caseFacts dd { margin-top: 8px; }
+
+/* The Denture opening shares the unframed canvas of its screenshot narrative. */
+.caseChapter[data-denture] .caseLead {
+  align-items: center;
+  gap: clamp(18px, 3vw, 44px);
+  border: 0;
+}
+.caseChapter[data-denture] :is(.caseHeroMedia, .caseFacts, .caseFacts div) {
+  border: 0;
+  background: transparent;
+}
+.caseChapter[data-denture] .caseHeroMedia { overflow: visible; }
+.caseChapter[data-denture] .caseHeroMedia img { filter: none; }
+.caseChapter[data-denture] .caseFacts { gap: 16px 24px; }
+.caseChapter[data-denture] .caseFacts div { min-height: 0; padding: 0; }
+.caseChapter[data-denture] .caseFacts dd { margin-top: 3px; }
+@media (max-width: 980px) {
+  .caseChapter[data-denture] .caseFacts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .caseChapter[data-denture] .caseFacts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .caseChapter[data-denture] .caseFacts div { display: grid; grid-template-columns: 64px 1fr; align-items: baseline; }
+  .caseChapter[data-denture] .caseFacts dd { margin: 0; }
+}
 
 @media (max-width: 980px) {
   .caseLead,
@@ -709,10 +747,124 @@
   .caseIndex span { display: inline; }
 }
 
-/* Standalone chapters keep the approved editorial scale and section rhythm. */
+/* The switcher changes case pages. The reading map follows sections of the current case. */
+.casesPage[data-single-case] {
+  --site-nav-height: 58px;
+  --switcher-height: 45px;
+  --chapter-header-height: calc(var(--site-nav-height) + var(--switcher-height));
+  padding-top: var(--chapter-header-height);
+}
+.chapterHeader { position: fixed; z-index: 40; inset: 0 0 auto; }
+.chapterHeader .caseNav { position: relative; }
+.caseSwitcher {
+  position: relative;
+  display: flex;
+  justify-content: safe center;
+  gap: clamp(4px, 1vw, 16px);
+  padding-inline: var(--editorial-gutter);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.caseSwitcher a {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-height: calc(var(--switcher-height) - 1px);
+  padding: 2px 12px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--rail-muted);
+  font-size: 14px;
+  line-height: 1.3;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.caseSwitcher a:hover { color: var(--text); }
+.caseSwitcher a[aria-current='page'] { color: var(--text); border-bottom-color: currentColor; font-weight: 600; }
+.caseSwitcher a:focus-visible { outline: 2px solid var(--text); outline-offset: -4px; }
 .casesPage[data-single-case] .caseChapter { border-top: 0; }
-.casesPage[data-single-case] :is(h3,h4)[id] { scroll-margin-top: 125px; }
-.casesPage[data-single-case] .caseFooter { flex-wrap: wrap; gap: 20px; }
+.casesPage[data-single-case] :is(.caseChapter, header[id], h3[id], h4[id]) {
+  /* The document already contributes --anchor-offset via scroll-padding-top. */
+  scroll-margin-top: calc(var(--chapter-header-height) + 16px - var(--anchor-offset));
+}
+@media (min-width: 1100px) {
+  .casesPage[data-single-case] .readingRail {
+    top: calc(50% + var(--chapter-header-height) / 2);
+    max-height: calc(100svh - var(--chapter-header-height) - 16px);
+  }
+}
+@media (max-width: 1099px) {
+  /* The tabs scroll independently. Keep the current chapter and progress
+     pinned beside them, with the whole picker available as a touch target. */
+  .chapterHeader {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(174px, 28vw, 210px);
+    background: var(--bg);
+  }
+  .chapterHeader .caseNav { grid-column: 1 / -1; }
+  .caseSwitcher {
+    gap: 4px;
+    padding-inline: 12px;
+    scroll-padding-inline: 12px;
+    mask-image: linear-gradient(to right, transparent, black 12px, black calc(100% - 12px), transparent);
+  }
+  .caseSwitcher:focus-within { mask-image: none; }
+  .caseSwitcher a { padding-inline: 10px; }
+  .mobileReadingNav {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    border-left: 1px solid var(--bright-line);
+    border-bottom: 1px solid var(--line);
+    background: var(--raised);
+  }
+  .mobileReadingNav label, .mobileReadingNav > span {
+    position: absolute;
+    top: 4px;
+    left: 12px;
+    color: var(--rail-muted);
+    font-size: 11px;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .mobileReadingNav > span { left: auto; right: 24px; font-variant-numeric: tabular-nums; }
+  .mobileReadingNav select {
+    width: 100%;
+    min-width: 0;
+    min-height: calc(var(--switcher-height) - 1px);
+    padding: 14px 8px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .mobileReadingNav option { background: var(--raised); color: var(--text); }
+  .mobileReadingNav select:focus-visible { outline: 2px solid var(--text); outline-offset: -3px; }
+}
+@media (min-width: 720px) and (max-width: 880px) {
+  .chapterHeader { grid-template-columns: minmax(0, 1fr) 182px; }
+  .caseSwitcher { gap: 0; padding-inline: 6px; mask-image: none; }
+  .caseSwitcher a { padding-inline: 7px; font-size: 13px; }
+}
+@media (max-width: 760px) {
+  .casesPage[data-single-case] { --site-nav-height: 54px; }
+  .mobileReadingNav select { font-size: 13px; }
+  .casesPage[data-single-case] .caseChapter { padding-top: 22px; }
+  .caseOpening, .caseChapter[data-build-hope=true] .caseOpening { margin-bottom: 20px; }
+}
+@media (max-width: 719px) {
+  .caseSwitcher {
+    padding-inline: 10px;
+    mask-image: linear-gradient(to right, transparent, black 20px, black calc(100% - 20px), transparent);
+  }
+  .caseSwitcher a { padding-inline: 8px; }
+}
+
 .casesPage[data-case-index] { padding-left: 0; }
 .caseDirectory { position: relative; z-index: 2; max-width: 900px; margin: 0 auto; padding: 72px var(--editorial-gutter); }
 .caseDirectory h1 { font-size: var(--editorial-display); line-height: 1.05; letter-spacing: -.045em; margin: 0 0 20px; }

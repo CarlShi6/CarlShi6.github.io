@@ -50,7 +50,7 @@ export function FormationScene({controllerRef,interactive=false,active=true,unif
   <div className={base.note}><span>01 / Personal universe</span><span>AI · Product · Design</span></div>
   <section className={base.scene} data-light-stage aria-label="A watercolor planet grows trees and releases falling leaves">
    <div className={`${base.composition} ${world.composition}`} data-light-composition>
-    <div className={base.world}><FormationArtwork/><span className={styles.center} data-light-center aria-hidden="true"/><PortfolioIdentity/></div>
+    <div className={base.world}><FormationArtwork/><span className={styles.center} data-light-center aria-hidden="true"/><PortfolioIdentity portfolio={unifiedScan}/></div>
     {interactive&&rig&&<FoliageRig branches={rig.branches} leaves={rig.leaves} mode="both" interactive/>}
     {unifiedScan&&<div className={styles.collectionHints}>
      <span>Projects<svg viewBox="0 0 36 12" aria-hidden="true"><path d="M1 6H33M28 1L33 6L28 11"/></svg></span>

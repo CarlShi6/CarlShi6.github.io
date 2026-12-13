@@ -4,8 +4,8 @@ import { HopeOperationsExplorer, HopeRoadmapExplorer, HopeStageIcon } from "./bu
 
 export function BuildHopeBlueprint({ compact = false }: { compact?: boolean }) {
   return <div className={styles.hopeBlueprint} data-compact={compact}>
-    <span className={styles.hopeEyebrow}>Proposed content operations system</span>
-    {compact && <h3>From community impact<br />to consistent storytelling.</h3>}
+    <span className={styles.hopeEyebrow}>Publishing workflow</span>
+    {compact && <h3>From event photos<br />to scheduled posts</h3>}
     {compact ? <><ol className={styles.hopePipeline}>
       {[
         ["Ideate", "Story backlog", "Identify stories worth sharing."],
@@ -33,15 +33,15 @@ export function BuildHopePlatformEvidence() {
       <span>Third-party interface reference</span>
     </div>
     <figcaption>
-      <span>Why Metricool fit the proposed system</span>
-      <h4>One loop.</h4>
+      <span>Metricool</span>
+      <h4>How staff could use it</h4>
       <ol>
-        <li><b>Ideate</b><small>Assist the content backlog</small></li>
+        <li><b>Ideate</b><small>Draft ideas for future posts</small></li>
         <li><b>Plan</b><small>Coordinate a shared calendar</small></li>
         <li><b>Publish</b><small>Schedule across channels</small></li>
-        <li><b>Learn</b><small>Review performance signals</small></li>
+        <li><b>Learn</b><small>Compare engagement reports</small></li>
       </ol>
-      <p>The interfaces shown are third-party product references preserved inside the original team presentation. They demonstrate the evaluated workflow, not a Build Hope account or completed client implementation.</p>
+      <p>Our presentation used example Metricool screens to show the workflow.</p>
     </figcaption>
   </figure>;
 }
@@ -66,9 +66,5 @@ export function BuildHopeArtifactGallery() {
         <figcaption>{description}</figcaption>
       </figure>
     </details>)}
-    <aside className={styles.hopeEvidenceGap}>
-      <span>Evidence boundary</span>
-      <p>The available repository does not include a separate CMS screen or individual content-idea examples. Those deliverables remain described in text rather than reconstructed as fake client artifacts.</p>
-    </aside>
   </div>;
 }

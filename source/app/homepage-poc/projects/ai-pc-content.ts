@@ -4,36 +4,57 @@ export const aiPcLiveUrl = 'https://ai-pc-build-advisor.ai-pc-build-advisor-carl
 
 export const aiPcPreview = {
   title: 'AI PC Build Advisor',
-  summary: 'Turn a PC photo into an editable 3D build, with user-confirmed parts and a sourced shopping plan.',
+  summary: 'I built a tool that turns a PC photo into a 3D draft. Users can swap parts and check the shopping list.',
   detail: 'Photo-based drafts · 3D editing · User confirmation · Sourced shopping plans',
   image: '/media/ai-pc-build-advisor/v3/studio-overview.jpg',
-  role: 'Product owner · Solo, directing AI-assisted development',
-  deliverable: 'Early-access preview: 3D Studio, part swaps, and shopping-plan export.',
+  role: 'Independent project · Product and development',
+  deliverable: 'Interactive 3D Studio, part swaps and shopping-plan export.',
 };
 
 export const aiPcTour = [
-  { image: '/media/ai-pc-build-advisor/v3/photo-entry.jpg', title: 'Start with a photo.', description: 'Upload the PC that inspired you. Describe, import and manual starts remain available when photo analysis is not the right starting point.' },
-  { image: '/media/ai-pc-build-advisor/v3/exploded-build.jpg', title: 'Explore the build in 3D.', description: 'Open the case and separate the parts to understand their positions. This is an illustrative model with estimated proportions, not a dimensionally exact reconstruction.' },
-  { image: '/media/ai-pc-build-advisor/v3/inspect-and-swap.jpg', title: 'Inspect a part. Make the choice.', description: 'Focus on a component, review candidate replacements and their price sources, and choose what belongs in the build. A visual look-alike is not a confirmed model.' },
-  { image: '/media/ai-pc-build-advisor/v3/shopping-plan.jpg', title: 'Leave with a plan you can check.', description: 'Review the known subtotal, unresolved parts and compatibility checks. Save the build or export a shopping plan as Markdown or JSON; this is not retailer checkout.' },
+  {
+    label: 'Photo input', image: '/media/ai-pc-build-advisor/v3/photo-entry.jpg',
+    alt: 'PC photo upload area with options to describe a build, import parts or start from scratch',
+    title: 'Start with a PC you like.',
+    description: 'Upload a photo of a PC you like. To start without a photo, describe your build, import a parts list or start from scratch.',
+  },
+  {
+    label: 'Exploded view', image: '/media/ai-pc-build-advisor/v3/exploded-build.jpg',
+    alt: 'Labeled case and components separated vertically in the 3D Studio',
+    title: 'See where each part fits.',
+    description: 'Separate the components to see their positions in the case. The 3D draft uses estimated proportions.',
+  },
+  {
+    label: 'Inspect & swap', image: '/media/ai-pc-build-advisor/v3/inspect-and-swap.jpg',
+    alt: 'Graphics card highlighted in the 3D build, with replacement models listed beside it',
+    title: 'You confirm the part.',
+    description: 'AI suggests models based on what the photo shows. Here, you can inspect the graphics card, compare alternatives and choose which one goes into your build.',
+  },
+  {
+    label: 'Shopping plan', image: '/media/ai-pc-build-advisor/v3/shopping-plan.jpg',
+    alt: 'Shopping plan with an unknown case price, a subtotal for seven priced parts and a compatibility summary',
+    title: 'Know what still needs checking.',
+    description: 'The sample subtotal covers seven of eight parts. The case price is still open. Check the sources and compatibility summary, then save the build or export the plan as Markdown or JSON.',
+  },
 ];
 
 export const aiPcCase = {
-  slug: 'ai-pc-build-advisor',
+  slug: 'ai-pc-build-advisor' as const,
   navLabel: 'AIPC',
   title: 'AIPC — From photo to editable 3D build',
   category: 'AI product · Image-to-build · Early access',
-  intro: 'Start with a PC photo, explore an editable 3D draft, and choose parts for a shopping plan with visible sources and unknowns.',
-  problem: 'A photo captures a look, but cannot prove every component inside the case. The product needs to turn visual inspiration into useful choices without treating guesses as confirmed parts.',
+  intro: 'I let people choose parts while the AI analyzed their PC photo. In a single-photo test, the first 3D part appeared in 2.5 seconds, down from 10.8. The full analysis still took about 16 seconds.',
+  evidenceLink: { id: 'aipc-timing', label: 'See timing and cost' },
+  problem: 'A photo can show a case shape or a graphics card without revealing an exact model. I used those visible details to build the 3D draft and left the final part selection to the user.',
   facts: [
-    ['Role', 'Product owner & builder · Solo, directing an AI coding agent'],
-    ['Timeline', 'Oct–Nov 2026 · v3 image-to-build rebuild'],
+    ['Role', 'Independent project · Product and development'],
+    ['First version', 'June–August 2026 · About 100 cumulative visitors on Cloudflare'],
+    ['3D prototype', 'October–November 2026 · Photo input and part swaps'],
     ['Status', 'Live preview · Early access'],
-    ['Focus', 'Photo interpretation · 3D editing · Decision transparency'],
   ],
   system: [],
   heroImage: aiPcPreview.image,
   heroAlt: 'AIPC local beta showcase sample: labeled components in the editable 3D Build Studio',
   images: aiPcTour.map(item => [item.image, item.title, item.description]),
-  outcome: 'An early-access preview is now available online. The case study documents the photo-to-build workflow, user-confirmed parts and shopping-plan export. Broader user evaluation is next; adoption and recognition accuracy at scale are not yet established.',
+  outcome: 'I’m testing whether each part swap in the 3D build updates the shopping list correctly. You can try a swap in the live preview and check the result in the shopping plan.',
 };
