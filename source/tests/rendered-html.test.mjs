@@ -46,7 +46,8 @@ test("server-renders the accessible Light homepage without a hidden Dark runtime
   assert.doesNotMatch(html, /Formation · Motion controls/);
   assert.doesNotMatch(html, /href="\/homepage-poc\/projects#education"/);
   assert.match(html, />Carl Shi<\/h1>/);
-  assert.match(html, /I’m a USC master’s student with a background in computer science\. I design, build, and test digital products\./);
+  assert.match(html, /I’m a USC master’s student building AI tools and interactive prototypes\./);
+  assert.doesNotMatch(html, /Design × Business × Technology/);
   assert.match(html, /View projects/);
   assert.match(html, /href="\/homepage-poc\/projects#about"/);
   assert.doesNotMatch(html, /mailto:|carlshi617@gmail\.com/);
@@ -64,7 +65,7 @@ test("server-renders the original Denture workflow and a separate optional synth
   const index = await indexResponse.text();
   const cases = await caseResponse.text();
   assert.match(index, /href="\/homepage-poc\/projects\/case-studies\/denture-preview\/"/);
-  assert.match(index, /Six case studies/);
+  assert.match(index, /href="\/homepage-poc\/projects\/case-studies\/">All 8 cases<\/a>/);
   const chapter = cases.split('id="denture-preview"')[1]?.split('<footer')[0] ?? '';
   const replay = chapter.match(/<details\b[^>]*>[\s\S]*?<video\b[\s\S]*?<\/details>/i)?.[0] ?? "";
   const story = chapter.replace(replay, "");
@@ -99,8 +100,9 @@ test("server-renders the final project index and case-study routes", async () =>
   assert.match(projectsHtml, /Dog Behavior Camera/);
   assert.match(projectsHtml, /Luggage Helper/);
   assert.match(projectsHtml, /Music Pulse/);
-  assert.match(projectsHtml, /<h2>skills<\/h2>/);
-  assert.match(projectsHtml, /Explore the product decisions/);
+  assert.match(projectsHtml, /<h2>Skills<\/h2>/);
+  assert.match(projectsHtml, /<h2>About<\/h2>/);
+  assert.doesNotMatch(projectsHtml, /Explore the product decisions|Beyond the case studies/);
   assert.doesNotMatch(projectsHtml, /<h3>Skills, organized by practice\.<\/h3>/);
   assert.match(projectsHtml, /USC Iovine and Young Academy/);
   assert.match(projectsHtml, /M\.S\. in Integrated Design, Business and Technology/);
@@ -114,7 +116,11 @@ test("server-renders the final project index and case-study routes", async () =>
   assert.match(projectsHtml, /Engineering &amp; Testing/);
   assert.match(projectsHtml, /Xfanatical/);
   assert.match(projectsHtml, /8 reviewed pull requests/);
-  assert.ok(projectsHtml.indexOf('id="applyspace"') < projectsHtml.indexOf('id="project-map-title"'));
+  const map = projectsHtml.indexOf('id="project-map-title"');
+  for (const slug of ["applyspace", "trendlab-ai"]) {
+    const position = projectsHtml.indexOf(`id="${slug}"`);
+    assert.ok(position >= 0 && position < map, `${slug} preview appears before the map`);
+  }
   assert.match(projectsHtml, /aria-label="Contact Carl Shi"/);
   assert.match(projectsHtml, /<script>[^<]+stopImmediatePropagation/);
   for (const [slug, section] of [
@@ -134,6 +140,8 @@ test("server-renders the final project index and case-study routes", async () =>
   const directoryHtml = await casesResponse.text();
   assert.match(directoryHtml, /Project Case Studies — Carl Shi/);
   assert.doesNotMatch(directoryHtml, /data-single-case|<video/);
+  const directory = directoryHtml.match(/<ol\b[^>]*>([\s\S]*?)<\/ol>/)?.[1] ?? "";
+  assert.deepEqual([...directory.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map(match => match[1]), caseStudySlugs.map(caseStudyHref));
   const casesHtml = (await Promise.all(caseStudySlugs.map(async slug => (await render(caseStudyHref(slug))).text()))).join('');
   assert.match(casesHtml, /id="ai-pc-build-advisor"/);
   // Keep the new local-beta evidence separate from earlier prototype research.
@@ -174,8 +182,8 @@ test("preserves the remote Travel redesign and its original evidence on its inde
   for (const stage of ["01 / Set the trip", "02 / Check an item", "03 / See the whole bag"]) {
     assert.ok(html.includes(stage), `Missing remote Travel stage: ${stage}`);
   }
-  assert.match(html, /The new hero is a visual redesign of those existing functions; it has not been separately tested/);
-  assert.match(html, /The original tested screens appear in the evidence below/);
+  assert.match(html, /Untested redesign\. The original tested screens are below\./);
+  assert.match(html, /Travelers still need to verify airline and customs rules/);
   for (const asset of ["app-home-screen.png", "app-item-analysis-flow.png", "app-trip-summary.png", "app-testing-photos.png"]) {
     assert.ok(html.includes(`/media/luggage-helper/${asset}`), `Missing original Travel evidence: ${asset}`);
   }
@@ -212,11 +220,15 @@ test('each case has one independent semantic article without mounting other proj
     assert.match(html, new RegExp(`data-single-case="${slug}"`));
     assert.equal([...html.matchAll(/<h1\b/g)].length, 1, `${slug}: one page title`);
     assert.match(html, /data-editorial-motion/);
+    assert.doesNotMatch(html, /· Project evidence|The new hero is a visual redesign/);
     assert.match(html, /case-reading-section/);
     assert.match(html, /href="mailto:carlshi617@gmail\.com"/);
     assert.match(html, /href="\/carl-shi-resume\.pdf"/);
     assert.match(html, /linkedin\.com\/in\/carl-shi-0a3843254/);
     assert.equal([...html.matchAll(/Next · /g)].length, 1, slug);
+    const next = caseStudySlugs[(caseStudySlugs.indexOf(slug) + 1) % caseStudySlugs.length];
+    const nextLink = html.match(/<a\b[^>]*href="([^"]+)"[^>]*>Next · /)?.[1];
+    assert.equal(nextLink, caseStudyHref(next), `${slug} continues in switcher order`);
     const switcher = html.match(/<nav\b[^>]*aria-label="Switch project"[^>]*>([\s\S]*?)<\/nav>/)?.[1];
     assert.ok(switcher, `${slug}: has project navigation before hydration`);
     const links = [...switcher.matchAll(/<a\b[^>]*>/g)].map(match => match[0]);

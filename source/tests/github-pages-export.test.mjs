@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import test from "node:test";
 import { productionRoutes } from '../scripts/production-policy.mjs';
 import { sourceRoutes } from '../scripts/prepare-production-routes.mjs';
-import {caseStudySlugs,caseStudyHref} from '../app/homepage-poc/projects/case-study-routes.ts';
+import {caseStudySlugs,caseStudyHref,caseSections} from '../app/homepage-poc/projects/case-study-routes.ts';
 
 const output = new URL("../dist/client/", import.meta.url);
 
@@ -67,9 +67,38 @@ test("every case opens with a direct link to its own evidence", async () => {
   }
 });
 
+test("case openings start with a single title and keep reading links and historical anchors intact", async () => {
+  for (const slug of caseStudySlugs) {
+    const page = await readFile(new URL(caseStudyHref(slug).slice(1) + "index.html", output), "utf8");
+    const opening = page.split(`id="${slug}"`)[1]?.split("</header>")[0] ?? "";
+    assert.equal(opening.split("<h1>").length, 2, slug);
+    assert.doesNotMatch(opening.split("<h1>")[0], /<(?:small|span|p)\b/);
+    for (const {id} of caseSections[slug]) assert.equal(page.split(`id="${id}"`).length, 2, id);
+    if (["dog-behavior-camera", "ai-travel-assistant", "interactive-music-installation"].includes(slug)) {
+      for (const suffix of ["problem", "system", "evidence", "outcome"]) {
+        assert.equal(page.split(`id="${slug}-${suffix}"`).length, 2, slug + "-" + suffix);
+      }
+    }
+  }
+});
+
+test("visual choices have labeled, linked evidence in the static export", async () => {
+  for (const slug of ["dog-behavior-camera", "ai-travel-assistant", "applyspace"]) {
+    const page = await readFile(new URL(caseStudyHref(slug).slice(1) + "index.html", output), "utf8");
+    const inputs = [...page.matchAll(/<input\b[^>]*type="radio"[^>]*>/g)].map(match => match[0]);
+    assert.ok(inputs.length >= 4, slug);
+    for (const input of inputs) {
+      const id = input.match(/\bid="([^"]+)"/)?.[1];
+      const target = input.match(/\baria-controls="([^"]+)"/)?.[1];
+      assert.ok(target && page.includes(`id="${target}"`), input);
+      assert.ok(id ? page.includes(`for="${id}"`) : page.includes("<label>" + input), input);
+    }
+  }
+});
+
 test("includes the current Build Hope narrative and interactive controls", async () => {
   const html = await readFile(new URL("homepage-poc/projects/case-studies/build-hope-content-operations/index.html", output), "utf8");
-  for (const content of ["My contribution · Product Strategy", "September 2026 team comparison", "Explore the proposed content operations workflow", "In this phase · Proposed tasks", "The periods differ in length", "Build Hope put the plan into practice"]) assert.ok(html.includes(content), content);
+  for (const content of ["Product Strategy &amp; Operations Consultant", "What I delivered in one week", "September 2026 team comparison", "Explore the proposed content operations workflow", "In this phase · Proposed tasks", "The periods differ in length", "Build Hope put the plan into practice"]) assert.ok(html.includes(content), content);
   assert.match(html, /type="range" min="1" max="30"/);
   assert.doesNotMatch(html, /Alphabet|Saratoga/);
 });
@@ -83,7 +112,9 @@ test("exports the current résumé and skill artwork", async () => {
 test("the project directory ships small previews and defers offscreen video posters", async () => {
   const html = await readFile(new URL("homepage-poc/projects/index.html", output), "utf8");
   const pictures = [...html.matchAll(/<picture>(.*?)<\/picture>/g)].map(match => match[1]);
-  assert.equal(pictures.length, caseStudySlugs.length);
+  // These team projects have interactive previews separate from the accordion.
+  assert.equal(pictures.length, caseStudySlugs.filter(slug => !['applyspace', 'trendlab-ai'].includes(slug)).length);
+  for (const slug of caseStudySlugs) assert.ok(html.includes(`href="${caseStudyHref(slug)}"`), slug);
   assert.match(pictures[0], /loading="eager"/);
   let mobileBytes = 0;
   for (const picture of pictures) {
@@ -113,7 +144,9 @@ test("ships the original Denture captures and three ApplySpace team prototype sc
   ]) {
     const html = await readFile(new URL(page, output), "utf8");
     const images = new Set();
-    for (const [tag] of html.matchAll(/<img\b[^>]*>/gi)) {
+    const story = directory === '/media/applyspace/' ? html.split('id="applyspace"')[1]?.split('</article>')[0] : html;
+    assert.ok(story, page);
+    for (const [tag] of story.matchAll(/<img\b[^>]*>/gi)) {
       const src = tag.match(/\bsrc="([^"]+)"/)?.[1];
       if (!src?.startsWith(directory)) continue;
       assert.match(tag, /\balt="[^"]+"/, `Missing image description for ${src}`);
@@ -126,4 +159,55 @@ test("ships the original Denture captures and three ApplySpace team prototype sc
   assert.match(archive, /<img\b[^>]*\bsrc="\/media\/denture-preview\/original-cover\.webp"/);
   assert.doesNotMatch(archive, /<img\b[^>]*\bsrc="\/media\/denture-preview\/denture-preview-poster\.jpg"/);
   await access(new URL("media/denture-preview/original-cover.webp", output));
+});
+
+test("both team projects link to their public demos from the archive and case opening", async () => {
+  const archive = await readFile(new URL("homepage-poc/projects/index.html", output), "utf8");
+  for (const [slug, url] of [
+    ["applyspace", "https://applyspace-demo.sunsetz.chatgpt.site/"],
+    ["trendlab-ai", "https://trendlab-ai.vercel.app/"],
+  ]) {
+    const href = caseStudyHref(slug);
+    const story = archive.split(`id="${slug}"`)[1]?.split("</article>")[0];
+    assert.ok(story?.includes(`href="${href}"`), slug);
+    const page = await readFile(new URL(href.slice(1) + "index.html", output), "utf8");
+    const opening = page.split(`id="${slug}"`)[1]?.split("</header>")[0];
+    for (const block of [story, opening]) {
+      assert.ok(block?.includes(`href="${url}" target="_blank" rel="noopener noreferrer"`), url);
+    }
+    for (const {id} of caseSections[slug]) assert.equal(page.split(`id="${id}"`).length, 2, id);
+  }
+});
+
+test("TrendLab exports the duration control in both previews and ships the original Knovus media", async () => {
+  const archive = await readFile(new URL("homepage-poc/projects/index.html", output), "utf8");
+  const page = await readFile(new URL(caseStudyHref("trendlab-ai").slice(1) + "index.html", output), "utf8");
+  const story = archive.split('id="trendlab-ai"')[1]?.split("</article>")[0];
+  const hero = page.split('id="trendlab-ai"')[1]?.split('id="trendlab-ai-scope"')[0];
+  for (const preview of [story, hero]) {
+    assert.match(preview, /<input\b(?=[^>]*type="range")(?=[^>]*min="5")(?=[^>]*max="45")/);
+    assert.ok(preview.includes('src="/media/trendlab-ai/mascot.png"'));
+  }
+  for (const file of ["mascot.png", "day1.jpg", "day3.jpg"]) {
+    assert.ok(page.includes(`src="/media/trendlab-ai/${file}"`), file);
+    await access(new URL(`media/trendlab-ai/${file}`, output));
+  }
+});
+
+test("ApplySpace keeps four prototype steps and implementation evidence on its own page", async () => {
+  const href = caseStudyHref("applyspace");
+  const page = await readFile(new URL(href.slice(1) + "index.html", output), "utf8");
+  for (const file of ["job-posting", "application-materials", "packet-saved", "quick-recall"]) {
+    assert.ok(page.includes(`aria-controls="view-${file}"`));
+    assert.ok(page.includes(`id="view-${file}"`));
+    assert.ok(page.includes(`src="/media/applyspace/${file}.jpg"`));
+    await access(new URL(`media/applyspace/${file}.jpg`, output));
+  }
+  for (const file of ["applications", "applications-mobile", "before", "after"]) {
+    assert.ok(page.includes(`/media/applyspace/${file}.png`));
+    await access(new URL(`media/applyspace/${file}.png`, output));
+  }
+  assert.match(page, /haven’t retested the changes/);
+  assert.match(page, /github.com\/eileenyhz\/applyspace\/pull\/2/);
+  assert.match(page, /eileenyhz.github.io\/applyspace-fp2\/#testing/);
 });

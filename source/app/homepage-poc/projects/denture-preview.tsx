@@ -27,7 +27,7 @@ function EditorFigure({ src, alt, caption, width, height, eager = false, fullSiz
 export function DenturePreviewHero() {
   return <EditorFigure src={dentureMedia.review} width={1725} height={980} eager fullSize
     alt="Review models screen of the Denture Preview prototype with the full upper denture assembly"
-    caption="The full assembly in the prototype’s model-review workspace." />;
+    caption="Upper denture · Prototype" />;
 }
 
 function DenturePreviewVideo() {
@@ -37,7 +37,7 @@ function DenturePreviewVideo() {
       <track kind="captions" src={dentureMedia.captions} srcLang="en" label="English" />
       <a href={dentureMedia.video}>Download the Denture Preview walkthrough</a>
     </video>
-    <figcaption id="denture-video-caption">This separate illustration uses a synthetic model to explain the editing sequence. English captions are available.</figcaption>
+    <figcaption id="denture-video-caption">Illustration on a synthetic model. English captions available.</figcaption>
   </figure>;
 }
 
@@ -65,16 +65,16 @@ export function DenturePreviewContent() {
     <div className={styles.flow}>
       <section id="denture-opportunity" className={styles.spread} aria-labelledby="denture-entry-title">
         <div className={styles.copy}>
-          <h2 id="denture-entry-title">The design comes back for review.</h2>
-          <p>In this walkthrough, the dentist wants to keep the base shape and try a little texture on the gum. I placed <strong>Review design</strong> on the approval screen so they can open the returned assembly and try that change.</p>
+          <h2 id="denture-entry-title">Keep the shape, change the finish</h2>
+          <p>From the approval screen, <strong>Review design</strong> opens the returned draft for editing.</p>
         </div>
         <EditorFigure className={styles.scene} src={dentureMedia.entry} width={1425} height={938} fullSize
           alt="Needs Approval screen with a Review design button for the returned full denture assembly" />
       </section>
       <section id="denture-stippling" className={`${styles.spread} ${styles.detailSpread}`} aria-labelledby="denture-tool-title">
         <div className={styles.copy}>
-          <h2 id="denture-tool-title">Try a finish on one small area.</h2>
-          <p>The dentist selects <strong>Area 1</strong> on the full base. I kept the dimple pattern fixed so they could focus on depth. In this trial, the recess is set to <strong>0.028 file units</strong>.</p>
+          <h2 id="denture-tool-title">Adjusting depth</h2>
+          <p>I fixed the dimple pattern and changed only the depth in <strong>Area 1</strong>, here set to <strong>0.028 file units</strong>.</p>
         </div>
         <EditorFigure className={styles.scene} src={dentureMedia.adjust} width={1725} height={980} fullSize
           alt="Adjust and compare screen with a patch highlighted on the upper denture base above the teeth" />
@@ -83,15 +83,15 @@ export function DenturePreviewContent() {
       </section>
       <section id="denture-before" className={styles.spread} aria-labelledby="denture-compare-title">
         <div className={styles.copy}>
-          <h2 id="denture-compare-title">What changed on the surface?</h2>
-          <p>With the depth set, the dentist can switch between the current draft and the candidate. I kept the camera fixed so a subtle change in texture can be judged from exactly the same angle.</p>
+          <h2 id="denture-compare-title">Before and after</h2>
+          <p>I kept the camera angle fixed so the texture shift is easier to see.</p>
         </div>
         <SurfaceComparison />
       </section>
       <section id="denture-apply" className={`${styles.spread} ${styles.detailSpread}`} aria-labelledby="denture-draft-title">
         <div className={styles.copy}>
-          <h2 id="denture-draft-title">Save an adjustment you can reopen.</h2>
-          <p><strong>Apply to draft</strong> saves the finish as one Stippling adjustment. The record keeps its area and depth together, with <strong>Edit</strong> and <strong>Withdraw</strong> available when the dentist returns to the draft.</p>
+          <h2 id="denture-draft-title">Reopening a saved edit</h2>
+          <p><strong>Apply to draft</strong> saves the area and depth together. <strong>Edit</strong> reopens that adjustment. <strong>Withdraw</strong> removes it.</p>
         </div>
         <EditorFigure className={styles.scene} src={dentureMedia.draft} width={1725} height={980} fullSize
           alt="Review draft screen after applying the Stippling candidate to the selected patch of the full denture base" />
@@ -100,11 +100,11 @@ export function DenturePreviewContent() {
       </section>
     </div>
     <section id="denture-verified" className={styles.notes} aria-labelledby="denture-verified-title">
-      <h2 id="denture-verified-title">What I tested myself</h2>
-      <p>I compared edits with the original, undid one change at a time and reopened saved drafts to check which edits persisted. I also discarded a trial without changing the finish I had already saved.</p>
-      <p>Next I would ask dentists to predict the slider’s effect, then compare unaided completion and hands-on time on matched review tasks. Clinical suitability and printed texture remain open questions.</p>
+      <h2 id="denture-verified-title">Testing saved edits</h2>
+      <p>I reopened saved drafts, undid individual edits and checked that discarding a trial preserved the previous finish.</p>
+      <p>Next I’d test whether dentists can predict the slider’s effect. Clinical suitability and printed texture remain unverified.</p>
       <details className={styles.replay}>
-        <summary>Watch a separate synthetic-model illustration <span>45 sec</span></summary>
+        <summary>Watch the synthetic model demo <span>45 sec</span></summary>
         <DenturePreviewVideo />
       </details>
     </section>

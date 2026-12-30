@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { LegacyCaseStudies } from "../legacy-case-studies";
-import { projectCases } from "../case-study-data";
+import { projectItems } from "../case-previews";
 
 export const metadata: Metadata = {
   alternates: { canonical: '/homepage-poc/projects/case-studies/' },
   robots: { index: true, follow: true },
   title: "Project Case Studies — Carl Shi",
-  description: "Six product case studies spanning content operations, AI decision support, computer vision, planning, spatial interaction, and reversible 3D editing.",
+  description: "Eight case studies spanning AI products, job applications, client work, 3D editing, script writing, computer vision, travel and spatial interaction.",
 };
 
 export default function CaseStudiesPage() {
-  return <LegacyCaseStudies items={projectCases.map(({slug,title,intro})=>({slug,title,intro}))} />;
+  return <LegacyCaseStudies items={projectItems.map(({slug, title, thumbnail, image}) => ({slug, title, image: thumbnail ?? image}))} />;
 }

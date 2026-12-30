@@ -1,7 +1,7 @@
-/** Stable public URLs. Keep slugs aligned with the explicit static page entries. */
+/** Reading order for the switcher, directory, chapter numbers and Next links. */
 export const caseStudySlugs = [
-  'ai-pc-build-advisor', 'build-hope-content-operations', 'denture-preview',
-  'dog-behavior-camera', 'ai-travel-assistant', 'interactive-music-installation',
+  'ai-pc-build-advisor', 'applyspace', 'build-hope-content-operations', 'denture-preview',
+  'trendlab-ai', 'dog-behavior-camera', 'ai-travel-assistant', 'interactive-music-installation',
 ] as const;
 export type CaseStudySlug = typeof caseStudySlugs[number];
 export const caseStudyHref = (slug: string) => `/homepage-poc/projects/case-studies/${slug}/`;
@@ -20,50 +20,55 @@ export function legacyCaseDestination(hash: string): string | null {
 
 export type CaseSection = { id: string; label: string };
 export const caseSections: Record<CaseStudySlug, readonly CaseSection[]> = {
+  'trendlab-ai': [
+    { id: 'trendlab-ai', label: 'Overview' },
+    { id: 'trendlab-ai-scope', label: 'Product scope' },
+    { id: 'trendlab-ai-timing', label: 'Script timing' },
+    { id: 'trendlab-ai-review', label: 'Creator review' },
+  ],
+  applyspace: [
+    { id: 'applyspace', label: 'Overview' },
+    { id: 'applyspace-workflow', label: 'Application flow' },
+    { id: 'applyspace-versions', label: 'Résumé versions' },
+    { id: 'applyspace-testing', label: 'User testing' },
+    { id: 'applyspace-next', label: 'Next test' },
+  ],
   'build-hope-content-operations': [
     { id: 'build-hope-content-operations', label: 'Overview' },
-    { id: 'build-hope-challenge', label: 'Challenge' },
-    { id: 'build-hope-evaluation', label: 'Evaluation' },
+    { id: 'build-hope-evaluation', label: 'Tool choice' },
     { id: 'build-hope-model', label: 'Workflow' },
-    { id: 'build-hope-roadmap', label: 'Roadmap' },
-    { id: 'build-hope-artifacts', label: 'Evidence' },
+    { id: 'build-hope-roadmap', label: 'Rollout' },
+    { id: 'build-hope-artifacts', label: 'Staff guide' },
     { id: 'build-hope-impact', label: 'Results' },
-    { id: 'build-hope-role', label: 'Reflection' },
   ],
   'ai-pc-build-advisor': [
     { id: 'ai-pc-build-advisor', label: 'Overview' },
-    { id: 'aipc-opportunity', label: 'Opportunity' },
-    { id: 'aipc-tour', label: 'Product experience' },
-    { id: 'aipc-decisions', label: 'Decisions & evidence' },
-    { id: 'aipc-current-state', label: 'Current state' },
+    { id: 'aipc-opportunity', label: 'User testing' },
+    { id: 'aipc-tour', label: 'Product tour' },
+    { id: 'aipc-decisions', label: 'Photo analysis' },
+    { id: 'aipc-current-state', label: 'Shopping list' },
   ],
   'dog-behavior-camera': [
     { id: 'dog-behavior-camera', label: 'Overview' },
-    { id: 'dog-behavior-camera-problem', label: 'Problem' },
-    { id: 'dog-behavior-camera-system', label: 'System' },
-    { id: 'dog-behavior-camera-evidence', label: 'Evidence' },
+    { id: 'dog-behavior-camera-evidence', label: 'Camera tests' },
     { id: 'dog-behavior-camera-outcome', label: 'Outcome' },
   ],
   'ai-travel-assistant': [
     { id: 'ai-travel-assistant', label: 'Overview' },
-    { id: 'ai-travel-assistant-problem', label: 'Problem' },
-    { id: 'ai-travel-assistant-system', label: 'System' },
-    { id: 'ai-travel-assistant-evidence', label: 'Evidence' },
+    { id: 'ai-travel-assistant-evidence', label: 'Tested screens' },
     { id: 'ai-travel-assistant-outcome', label: 'Outcome' },
   ],
   'interactive-music-installation': [
     { id: 'interactive-music-installation', label: 'Overview' },
-    { id: 'interactive-music-installation-problem', label: 'Problem' },
-    { id: 'interactive-music-installation-system', label: 'System' },
-    { id: 'interactive-music-installation-evidence', label: 'Evidence' },
-    { id: 'interactive-music-installation-outcome', label: 'Outcome' },
+    { id: 'interactive-music-installation-evidence', label: 'Visitor view' },
+    { id: 'interactive-music-installation-outcome', label: 'Concept stage' },
   ],
   'denture-preview': [
     { id: 'denture-preview', label: 'Overview' },
-    { id: 'denture-opportunity', label: 'Review decision' },
-    { id: 'denture-stippling', label: 'Focused tool' },
+    { id: 'denture-opportunity', label: 'Design review' },
+    { id: 'denture-stippling', label: 'Texture depth' },
     { id: 'denture-before', label: 'Comparison' },
-    { id: 'denture-apply', label: 'Reversible decisions' },
-    { id: 'denture-verified', label: 'Evidence' },
+    { id: 'denture-apply', label: 'Saved edits' },
+    { id: 'denture-verified', label: 'Testing' },
   ],
 };

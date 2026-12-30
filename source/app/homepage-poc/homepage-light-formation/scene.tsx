@@ -47,7 +47,7 @@ export function FormationScene({controllerRef,interactive=false,active=true,unif
  },[rig,interactive,controllerRef]);
  return <div ref={root} className={`${base.page} ${world.page} ${styles.scene}`} data-formation-scene data-attached-foliage={interactive} data-art-ready="false" aria-label="Ivory Cosmos portfolio">
   {interactive&&<link rel="preload" as="image" href={foliageMask}/>}
-  <div className={base.note}><span>01 / Personal universe</span><span>AI · Product · Design</span></div>
+  {!unifiedScan && <div className={base.note}><span>01 / Personal universe</span><span>AI · Product · Design</span></div>}
   <section className={base.scene} data-light-stage aria-label="A watercolor planet grows trees and releases falling leaves">
    <div className={`${base.composition} ${world.composition}`} data-light-composition>
     <div className={base.world}><FormationArtwork/><span className={styles.center} data-light-center aria-hidden="true"/><PortfolioIdentity portfolio={unifiedScan}/></div>

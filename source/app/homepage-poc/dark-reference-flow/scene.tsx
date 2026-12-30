@@ -11,12 +11,13 @@ import {HomeIntroduction} from '../homepage-light-formation/home-introduction';
 export function ReferenceWorld({root,canvas,failed,integrated=false,scanner=false}:{root:RefObject<HTMLElement|null>;canvas:RefObject<HTMLCanvasElement|null>;failed:boolean;integrated?:boolean;scanner?:boolean}){
  return (
   <section ref={root} className={styles.scene} data-reference-scene data-failed={failed} data-dark-reference-official={integrated||undefined} aria-label="Dark celestial portfolio">
-   <div className={styles.notes}><span>01 / Personal universe</span><span>AI · Product · Design</span></div>
+   {!integrated && <div className={styles.notes}><span>01 / Personal universe</span><span>AI · Product · Design</span></div>}
    <div className={styles.fallback} aria-hidden="true"/>
    <canvas ref={canvas} className={styles.canvas} data-transition-canvas aria-hidden="true"/>
    <div className={styles.center} data-transition-role="dark-hole" aria-hidden="true"/>
    <div className={styles.identity} data-reference-identity data-transition-role="dark-identity">
-    <span>Design × Business × Technology</span><h1 aria-label={integrated ? "Carl Shi — AI Product and Technical Product" : undefined}>Carl Shi</h1>
+    {!integrated && <span>Design × Business × Technology</span>}
+    <h1 aria-label={integrated ? "Carl Shi — AI Product and Technical Product" : undefined}>Carl Shi</h1>
     {integrated?<HomeIntroduction/>:<>
      <p>I build at the intersection of AI, product, design, and technology. Currently exploring Product, Technical PM, and AI Product opportunities.</p>
      <Link href="/carl-shi-resume.pdf" target="_blank" rel="noopener noreferrer">Résumé</Link>

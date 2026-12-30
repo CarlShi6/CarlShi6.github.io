@@ -1,65 +1,92 @@
-import styles from "./luggage-helper-visual.module.css";
+'use client';
+
+import { useId, useRef } from 'react';
+import styles from './luggage-helper-visual.module.css';
+
+const steps = ['01 / Set the trip', '02 / Check an item', '03 / See the whole bag'];
 
 export function LuggageHelperVisual() {
-  return <div className={styles.showcase} aria-label="Luggage Helper visual redesign based on the existing mobile prototype">
-    <div className={styles.heading}>
-      <span>Mobile experience · Visual exploration</span>
-      <strong>Pack with a clearer picture.</strong>
-      <p>Trip context, item guidance, and luggage status at a glance.</p>
+  const id = useId();
+  const controls = useRef<(HTMLInputElement | null)[]>([]);
+
+  function showStep(index: number) {
+    const control = controls.current[index];
+    control?.click();
+    control?.focus({ preventScroll: true });
+  }
+
+  return <div className={styles.showcase} role="group" aria-label="Luggage Helper visual redesign based on the existing mobile prototype">
+    <div className={styles.demo}>
+      <div className={styles.steps} role="radiogroup" aria-label="Luggage Helper screens">
+        {steps.map((step, index) =>
+          <label key={step}>
+            <input type="radio" name={id} value={index} defaultChecked={index === 0}
+              aria-controls={`${id}-screen-${index}`} ref={input => { controls.current[index] = input; }} />
+            <span>{step}</span>
+          </label>
+        )}
+      </div>
+
+      <div className={styles.phone}>
+        <div className={styles.status} aria-hidden="true"><span>9:41</span><span>●●● ▰</span></div>
+        <div className={styles.screens}>
+          <div id={`${id}-screen-0`} className={styles.trip}>
+            <div className={styles.appHeader}>Luggage Helper</div>
+            <div className={styles.screenBody}>
+              <h2>Where are you headed?</h2>
+              <div className={styles.route}>
+                <div><small>From</small><b>JFK</b><span>New York</span></div>
+                <i aria-hidden="true">→</i>
+                <div><small>To</small><b>PVG</b><span>Shanghai</span></div>
+              </div>
+              <div className={styles.field}><span>Checked luggage limit</span><strong>23 <small>kg</small></strong></div>
+              <button type="button" className={styles.primaryAction} onClick={() => showStep(1)}>
+                Continue to packing <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div id={`${id}-screen-1`} className={styles.item}>
+            <div className={styles.appHeader}>Add an item</div>
+            <div className={styles.screenBody}>
+              <h2>Know before you pack.</h2>
+              <div className={styles.itemInfo}>
+                <b>18650 lithium-ion battery</b>
+                <small>Photo analysis · Estimated 0.1 kg</small>
+              </div>
+              <div className={styles.warning}>
+                <strong>Check carrying rules</strong>
+                <p>Spare lithium batteries are generally kept in carry-on luggage. Verify your airline’s policy before travel.</p>
+              </div>
+              <button type="button" className={styles.primaryAction} onClick={() => showStep(2)}>
+                Add to packing list <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+
+          <div id={`${id}-screen-2`} className={styles.bag}>
+            <div className={styles.appHeader}>My luggage · JFK → PVG</div>
+            <div className={styles.screenBody}>
+              <h2>Your bag at a glance.</h2>
+              <div className={styles.weight}>
+                <div><span>Packed weight</span><strong>3.9 <small>/ 23 kg</small></strong></div>
+                <div className={styles.progress} aria-hidden="true"><i /></div>
+                <small>19.1 kg remaining</small>
+              </div>
+              <div className={styles.listHead}><b>Items in luggage</b><span>5 items</span></div>
+              <div className={styles.itemRow}>Shirt, jeans, T-shirt, sweater</div>
+              <button type="button" className={styles.review} onClick={() => showStep(1)}>
+                <span>18650 battery<small>1 item needs a carrying-rule check</small></span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <div className={styles.checklist}><b>Packing checklist</b><small>Review what is still needed</small></div>
+            </div>
+          </div>
+        </div>
+        <div className={styles.homeIndicator} aria-hidden="true" />
+      </div>
+
+      <p className={styles.disclosure}>Untested redesign. The original tested screens are below.</p>
     </div>
-    <span className={styles.mobileHint}>Swipe to explore all three screens →</span>
-    <div className={styles.phones}>
-      <div className={styles.stage}>
-        <span className={styles.stageLabel}>01 / Set the trip</span>
-        <div className={styles.phone}>
-          <div className={styles.status}><span>9:41</span><span>●●●  ▰</span></div>
-          <div className={styles.appHeader}><span className={styles.mark}>LH</span><span>Luggage Helper</span><span className={styles.headerDot}>•••</span></div>
-          <div className={styles.screenBody}>
-            <span className={styles.kicker}>YOUR TRIP</span>
-            <h3>Where are you headed?</h3>
-            <p>Start with your route and baggage allowance.</p>
-            <div className={styles.routeCard}><div><small>FROM</small><b>JFK</b><span>New York</span></div><i aria-hidden="true">→</i><div><small>TO</small><b>PVG</b><span>Shanghai</span></div></div>
-            <div className={styles.field}><span>Checked luggage limit</span><strong>23 <small>kg</small></strong></div>
-            <div className={styles.primaryAction}>Continue to packing <span>→</span></div>
-          </div>
-          <div className={styles.homeIndicator} />
-        </div>
-      </div>
-      <div className={styles.stage}>
-        <span className={styles.stageLabel}>02 / Check an item</span>
-        <div className={styles.phone}>
-          <div className={styles.status}><span>9:41</span><span>●●●  ▰</span></div>
-          <div className={styles.appHeader}><span>←</span><span>Add an item</span><span className={styles.headerDot}>•••</span></div>
-          <div className={styles.screenBody}>
-            <span className={styles.kicker}>ITEM REVIEW</span>
-            <h3>Know before you pack.</h3>
-            <div className={styles.itemCard}><span className={styles.itemIcon}>▣</span><div><b>18650 lithium-ion battery</b><small>Photo analysis · Estimated 0.1 kg</small></div></div>
-            <div className={styles.warning}><span>!</span><div><strong>Check carrying rules</strong><p>Spare lithium batteries are generally kept in carry-on luggage. Verify your airline’s policy before travel.</p></div></div>
-            <div className={styles.secondaryAction}>Review item details <span>↗</span></div>
-            <div className={styles.primaryAction}>Add to packing list <span>→</span></div>
-          </div>
-          <div className={styles.homeIndicator} />
-        </div>
-      </div>
-      <div className={styles.stage}>
-        <span className={styles.stageLabel}>03 / See the whole bag</span>
-        <div className={styles.phone}>
-          <div className={styles.status}><span>9:41</span><span>●●●  ▰</span></div>
-          <div className={styles.appHeader}><span className={styles.mark}>LH</span><span>My luggage</span><span className={styles.headerDot}>•••</span></div>
-          <div className={styles.screenBody}>
-            <span className={styles.kicker}>JFK → PVG</span>
-            <h3>Your bag at a glance.</h3>
-            <div className={styles.weightCard}><div><span>Packed weight</span><strong>3.9 <small>/ 23 kg</small></strong></div><div className={styles.progress}><i /></div><small>19.1 kg remaining</small></div>
-            <div className={styles.listHead}><b>Items in luggage</b><span>5 items</span></div>
-            <div className={styles.itemRow}><span>Shirt, jeans, T-shirt, sweater</span></div>
-            <div className={styles.itemRow}><span>18650 battery · check carrying rules</span></div>
-            <div className={styles.checklist}><span>✓</span><div><b>Packing checklist</b><small>Review what is still needed</small></div><span>→</span></div>
-            <div className={styles.notice}>1 item needs a carrying-rule check</div>
-          </div>
-          <div className={styles.homeIndicator} />
-        </div>
-      </div>
-    </div>
-    <p className={styles.disclosure}>Visual redesign using existing prototype content. The original tested screens appear in the evidence below.</p>
   </div>;
 }

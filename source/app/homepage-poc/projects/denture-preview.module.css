@@ -1,18 +1,13 @@
 .case {
   color: var(--text);
   --story-gap: clamp(24px, 3.2vw, 52px);
-  --story-inset: clamp(18px, 3vw, 44px);
-  --story-wash: #10191e;
 }
-:global(html[data-portfolio-theme="light"]) .case { --story-wash: #efe9df; }
 
 /* One continuous field carries the reader through the four editor states. */
 .flow {
   display: grid;
   row-gap: clamp(42px, 5.5vw, 82px);
   margin-block: var(--editorial-section-space);
-  padding: var(--story-inset);
-  background: linear-gradient(156deg, transparent 0%, var(--story-wash) 13% 87%, transparent 100%);
 }
 .spread {
   display: grid;
@@ -55,7 +50,6 @@
   display: block;
   color: #1d2833;
   cursor: zoom-in;
-  box-shadow: 0 6px 22px rgba(0,0,0,.12);
 }
 .zoom svg {
   position: absolute;
@@ -64,7 +58,7 @@
   width: 25px;
   height: 25px;
   padding: 3px;
-  border-radius: 50%;
+  border-radius: 3px;
   background: #fffcf5;
   opacity: 0;
   pointer-events: none;
@@ -117,12 +111,6 @@
 .replay summary span { margin-left: 8px; color: var(--rail-muted); font-size: var(--editorial-caption); }
 .walkthrough { min-width: 0; margin: 0; }
 .walkthrough video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #10191e; }
-@media (max-width: 760px) {
-  .flow {
-    margin-inline: calc(0px - var(--editorial-gutter));
-    padding-inline: var(--editorial-gutter);
-  }
-}
 @media (max-width: 680px) {
   .spread, .detailSpread {
     grid-template-columns: minmax(0, 1fr);

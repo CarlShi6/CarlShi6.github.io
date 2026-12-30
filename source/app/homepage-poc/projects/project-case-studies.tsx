@@ -6,16 +6,16 @@ import {StaticHomeLink} from '../static-home-link';
 import {CsLogo} from '../cs-logo';
 import {chapterFragmentNavigation} from '../chapter-fragment-navigation';
 import {PortfolioContact} from '../portfolio-contact';
-import {CursorHint} from '../cursor-hint';
 import {ThemeSwitch} from '../theme-switch';
 import {EditorialMotion} from '../editorial-motion';
 import {AiPcLiveLink} from './ai-pc-live-link';
+import {TeamDemoLink} from './team-demo-link';
 import {LineSidebar} from '@/src/components/react-bits/LineSidebar';
-import {caseSections,caseStudySlugs,type CaseStudySlug} from './case-study-routes';
+import {caseSections,type CaseStudySlug} from './case-study-routes';
 import type {ProjectCase} from './case-study-data';
 import styles from './project-case-studies.module.css';
 
-type CaseIntroduction=Pick<ProjectCase,'slug'|'title'|'navLabel'|'category'|'intro'|'facts'|'evidenceLink'>;
+type CaseIntroduction=Pick<ProjectCase,'slug'|'title'|'navLabel'|'intro'|'facts'|'evidenceLink'>;
 type CaseLink = { href: string; label: string };
 
 function revealProjectLink(nav: HTMLElement, link: HTMLAnchorElement) {
@@ -67,6 +67,10 @@ export function ProjectCaseStudyPage({project,projectIndex,hero,children,caseLin
     const anchor=Math.max(Math.min(innerHeight*.18,160),(header.current?.offsetHeight??0)+20);
     let active=0;
     sections.forEach((section,index)=>{if((document.getElementById(section.id)?.getBoundingClientRect().top??Infinity)<=anchor)active=index;});
+    // A short final section can reach the end of the page before reaching the header.
+    if (window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+     active = sections.length - 1;
+    }
     setActiveIndex(active);
     const bounds=document.getElementById(project.slug)?.getBoundingClientRect();
     if(bounds)setChapterProgress(Math.round(Math.min(1,Math.max(0,(anchor-bounds.top)/Math.max(1,bounds.height-innerHeight+anchor)))*100));
@@ -82,10 +86,9 @@ export function ProjectCaseStudyPage({project,projectIndex,hero,children,caseLin
  const jumpToSection=(index:number)=>{const section=sections[index];if(section)location.hash=section.id;};
  return <main className={styles.casesPage} data-single-case={project.slug}>
   <script dangerouslySetInnerHTML={{__html:chapterFragmentNavigation}}/>
-  <CursorHint/><div className={styles.caseBackdrop} aria-hidden="true"/>
   <header ref={header} className={styles.chapterHeader}>
   <nav className={styles.caseNav} aria-label="Project case study navigation">
-   <StaticHomeLink className={styles.homeLink} aria-label="Carl Shi — Home" data-cursor-hint="Main"><span className={styles.homeIcon} aria-hidden="true"><CsLogo/></span><span className={styles.homeLabel}>Home</span></StaticHomeLink>
+   <StaticHomeLink className={styles.homeLink} aria-label="Carl Shi — Home"><span className={styles.homeIcon} aria-hidden="true"><CsLogo/></span><span className={styles.homeLabel}>Home</span></StaticHomeLink>
    <div className={styles.readingContext}><ThemeSwitch transition="circle"/></div>
    <Link className={styles.indexLink} href="/homepage-poc/projects#projects"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true"><path d="M16 10H4m5-5-5 5 5 5" strokeLinecap="round" strokeLinejoin="round"/></svg>All Projects</Link>
   </nav>
@@ -97,16 +100,16 @@ export function ProjectCaseStudyPage({project,projectIndex,hero,children,caseLin
   <aside className={styles.readingRail} aria-label="On this page">
    <p className={styles.railEyebrow}>On this page</p>
    <LineSidebar items={readingItems} activeIndex={activeIndex} accentColor="var(--text)" textColor="var(--rail-muted)" markerColor="var(--bright-line)" markerLength={22} markerGap={10} maxShift={4} itemGap={18} fontSize={0.875} proximityRadius={65} smoothing={130}/>
-   <div className={styles.readingProgress}><span>This project <b>{chapterProgress}%</b></span><progress max={100} value={chapterProgress} aria-label={`${project.navLabel} reading progress`}/><small>{String(projectIndex+1).padStart(2,'0')} / {String(caseStudySlugs.length).padStart(2,'0')}</small></div>
+   <div className={styles.readingProgress}><span><b>{chapterProgress}%</b></span><progress max={100} value={chapterProgress} aria-label={`${project.navLabel} reading progress`}/></div>
   </aside>
-  <section className={styles.caseChapter} data-build-hope={project.slug==='build-hope-content-operations'} data-denture={project.slug==='denture-preview'||undefined} data-compact-media={project.slug==='interactive-music-installation'} id={project.slug}>
+  <section className={styles.caseChapter} data-build-hope={project.slug==='build-hope-content-operations'} data-compact-media={project.slug==='interactive-music-installation'} id={project.slug}>
    <header className={styles.caseOpening}>
-    <div className={styles.caseIndex}><span>{String(projectIndex+1).padStart(2,'0')} / {String(caseStudySlugs.length).padStart(2,'0')}</span><i/></div>
     <div className={styles.caseTitleBlock}>
-     <span>{project.category}</span>
      <h1><EditorialMotion key={project.slug} text={project.title}/></h1>
      <p>{project.intro}</p>
-     {project.slug==='ai-pc-build-advisor'?<AiPcLiveLink secondary={evidence}/>:evidence}
+     {project.slug==='ai-pc-build-advisor' ? <AiPcLiveLink secondary={evidence}/>
+      : project.slug==='applyspace'||project.slug==='trendlab-ai' ? <TeamDemoLink slug={project.slug} secondary={evidence}/>
+      : evidence}
     </div>
    </header>
    <div className={styles.caseLead}>

@@ -1,80 +1,63 @@
+import { Fragment } from 'react';
 import Image from 'next/image';
-import type {ProjectCase} from './case-study-data';
-import styles from './project-case-studies.module.css';
-const headings = {
-  'dog-behavior-camera': {
-    problem: 'When should the camera move the arm?',
-    system: 'From camera frames to servo movement',
-    evidence: 'What I saw during testing',
-    outcome: 'A camera and servo tested together',
-  },
-  'ai-travel-assistant': {
-    problem: 'Know the allowance before deciding what to pack.',
-    system: 'Check each item against the trip',
-    evidence: 'The original prototype, from trip setup to phone testing.',
-    outcome: 'What I tested on a phone',
-  },
-  'interactive-music-installation': {
-    problem: 'What would make someone stop and play?',
-    system: 'How movement would shape the display',
-    evidence: 'The installation from a visitor’s perspective',
-    outcome: 'A concept for a Brooklyn park',
-  },
+import type { ProjectCase } from './case-study-data';
+import styles from './generic-case-content.module.css';
+
+const questions = {
+  'dog-behavior-camera': 'When should the toy move?',
+  'ai-travel-assistant': 'Will this fit in my bag?',
+  'interactive-music-installation': 'Joining in from the path',
 };
 
-type GenericProject = Extract<ProjectCase, {slug: keyof typeof headings}>;
-export function GenericCaseContent({project}:{project:GenericProject}){
- const heading= headings[project.slug];
- return <>
-          <section className={styles.problemSection} aria-labelledby={`${project.slug}-problem`}>
-            <span>01 · Problem</span>
-            <h3 id={`${project.slug}-problem`}>{heading.problem}</h3>
-            <div className={styles.problemCopy}>
-              <p>{project.problem}</p>
-            </div>
-          </section>
+type GenericProject = Extract<ProjectCase, {slug: keyof typeof questions}>;
 
-          <section className={styles.systemSection} aria-labelledby={`${project.slug}-system`}>
-            <header>
-              <span>02 · Project system</span>
-              <h3 id={`${project.slug}-system`}>{heading.system}</h3>
-            </header>
-            <ol>
-              {project.system.map(([title, description], index) => (
-                <li key={title}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <i aria-hidden="true"><b /><b /><b /></i>
-                  <h4>{title}</h4>
-                  <p>{description}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
+function TestImages({project}: {project: Exclude<GenericProject, {slug: 'interactive-music-installation'}>}) {
+  const group = project.slug + '-screens';
+  return (
+    <fieldset className={styles.viewer} aria-label={project.slug === 'ai-travel-assistant' ? 'Original tested screens' : 'Detection frames and hardware'}>
+      {project.images.map(([src, name, caption, alt], index) => {
+        const id = group + '-' + index;
+        return (
+          <Fragment key={src}>
+            <input type="radio" name={group} id={id} defaultChecked={index === 0} aria-controls={id + '-image'} />
+            <label htmlFor={id}>
+              <span><Image src={src} alt="" fill unoptimized loading="lazy" /></span>
+              {name}
+            </label>
+            <figure id={id + '-image'}>
+              <a href={src} target="_blank" rel="noreferrer" aria-label={`Enlarge ${name.toLowerCase()} in a new tab`}>
+                <Image src={src} alt={alt} fill unoptimized loading="lazy" />
+              </a>
+              <figcaption>{caption}</figcaption>
+            </figure>
+          </Fragment>
+        );
+      })}
+    </fieldset>
+  );
+}
 
-          <section className={styles.evidenceSection} aria-labelledby={`${project.slug}-evidence`}>
-            <header>
-              <span>03 · Evidence</span>
-              <h3 id={`${project.slug}-evidence`}>{heading.evidence}</h3>
-            </header>
-            <div className={styles.storySequence}>
-              {project.images.map(([src, alt, caption], index) => (
-                <figure data-reverse={index % 2 === 1} key={src}>
-                  <div className={styles.storyMedia}><Image src={src} alt={alt} fill style={{ objectFit: "contain" }} sizes="(max-width: 760px) 90vw, (max-width: 1028px) 45vw, 458px" unoptimized /></div>
-                  <figcaption>
-                    <span>{String(index + 1).padStart(2, "0")} · Project evidence</span>
-                    <h4>{alt}</h4>
-                    <p>{caption}</p>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-
-          <section className={styles.outcomeSection} aria-labelledby={`${project.slug}-outcome`}>
-            <span>04 · Outcome</span>
-            <h3 id={`${project.slug}-outcome`}>{heading.outcome}</h3>
-            <p>{project.outcome}</p>
-          </section>
-
- </>;
+export function GenericCaseContent({project}: {project: GenericProject}) {
+  const {slug} = project;
+  const music = project.slug === 'interactive-music-installation';
+  return (
+    <div className={styles.story}>
+      <section id={slug + '-evidence'} aria-labelledby={slug + '-problem'}>
+        <header>
+          <h2 id={slug + '-problem'}>{questions[slug]}</h2>
+          <p id={slug + '-system'}>{project.problem}</p>
+        </header>
+        {music ? (
+          <figure className={styles.render}>
+            <Image src={project.images[0][0]} width={209} height={251} unoptimized alt="Music Pulse from a visitor’s position on the park path" />
+            <figcaption>{project.images[0][2]}</figcaption>
+          </figure>
+        ) : <TestImages project={project} />}
+      </section>
+      <section id={slug + '-outcome'} aria-labelledby={slug + '-result'}>
+        <h2 id={slug + '-result'}>{music ? 'Concept stage' : 'What I tested'}</h2>
+        <p>{project.outcome}</p>
+      </section>
+    </div>
+  );
 }

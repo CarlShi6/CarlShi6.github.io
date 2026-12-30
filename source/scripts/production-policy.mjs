@@ -8,6 +8,8 @@ export const productionRoutes = [
   '/homepage-poc/projects/case-studies/ai-travel-assistant',
   '/homepage-poc/projects/case-studies/interactive-music-installation',
   '/homepage-poc/projects/case-studies/denture-preview',
+  '/homepage-poc/projects/case-studies/applyspace',
+  '/homepage-poc/projects/case-studies/trendlab-ai',
   // Existing bookmarks resolve to the approved portfolio, never a prototype.
   '/work', '/homepage-poc/systems', '/homepage-poc/education',
   '/motion-study', '/motion-study-v2', '/motion-study-v4', '/motion-study-v5',

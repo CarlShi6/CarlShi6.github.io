@@ -3,8 +3,11 @@ import test from 'node:test';
 import {caseStudySlugs,caseStudyHref,caseSections,legacyCaseDestination} from '../app/homepage-poc/projects/case-study-routes.ts';
 import {productionRoutes} from '../scripts/production-policy.mjs';
 
-test('all six independent case pages are explicitly included in production',()=>{
-  assert.equal(caseStudySlugs.length,6);
+test('all eight independent case pages are included in production in portfolio reading order',()=>{
+  assert.deepEqual(caseStudySlugs, [
+    'ai-pc-build-advisor', 'applyspace', 'build-hope-content-operations', 'denture-preview',
+    'trendlab-ai', 'dog-behavior-camera', 'ai-travel-assistant', 'interactive-music-installation',
+  ]);
   for(const slug of caseStudySlugs)assert.ok(productionRoutes.includes(caseStudyHref(slug).replace(/\/$/,'')));
 });
 

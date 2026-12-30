@@ -93,7 +93,7 @@ function GrowthArtwork({ transitionLayers = false, growthLayers, primaryProjects
 
 export function PortfolioIdentity({ dark = false, portfolio = false }: { dark?: boolean; portfolio?: boolean }) {
   return <div className={`${styles.hero}${dark ? ` ${styles.darkHero}` : ""}`} data-light-identity={!dark ? "" : undefined}>
-    <span className={styles.eyebrow}>Design × Business × Technology</span>
+    {!portfolio && <span className={styles.eyebrow}>Design × Business × Technology</span>}
     <h1 className={styles.name} aria-label="Carl Shi — AI Product and Technical Product">Carl Shi</h1>
     {portfolio ? <HomeIntroduction /> : <>
       <p>I build at the intersection of AI, product, design, and technology. Currently exploring Product, Technical PM, and AI Product opportunities.</p>

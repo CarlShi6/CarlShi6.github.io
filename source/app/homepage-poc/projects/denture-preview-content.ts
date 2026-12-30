@@ -18,12 +18,12 @@ export const denturePreviewCase = {
   navLabel: 'Denture Preview',
   title: 'Denture Preview',
   category: 'Independent study of SprintRay CAD · Nov 2026',
-  intro: 'I built a 3D prototype so a dentist could try a new texture on one area, compare it with the original and undo just that edit.',
+  intro: 'The base shape looks right. Can I change just the gum texture? My prototype lets dentists try a finish on one patch and undo it.',
   evidenceLink: { id: 'denture-before', label: 'Compare the two surfaces' },
   problem: 'A dentist has reviewed a returned denture design. The base shape looks right, but the outer gum surface could use a little texture. I designed and built a preview where the dentist can try that finish, judge it against the draft they already like, and decide whether to keep it.',
   facts: [
-    ['Project', 'Dental Design Review in SprintRay CAD'],
-    ['My work', 'Figma walkthrough and local 3D prototype for smoothing and texture adjustments'],
+    ['Context', 'Independent study of SprintRay CAD · Nov 2026'],
+    ['My work', 'Figma walkthrough and 3D editing prototype'],
     ['Testing', 'Self-checks on saved edits · Clinician feedback pending'],
   ],
   system: [],
@@ -33,4 +33,4 @@ export const denturePreviewCase = {
   images: [],
 } as const;
 
-export const denturePreviewSummary = 'I built a 3D prototype to compare a surface edit with the original denture and undo just that change.';
+export const denturePreviewSummary = 'Preview a texture change on a 3D denture and undo just that edit.';
